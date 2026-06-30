@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Chọn Ghế - CinemaGo</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,0" rel="stylesheet"/>
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#a413ec",
+                        "background-light": "#f7f6f8",
+                        "background-dark": "#1c1022",
+                    },
+                    fontFamily: {
+                        "display": ["Be Vietnam Pro", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24
+        }
+        /* Hiệu ứng màn hình cong */
+        .screen-curved {
+            background: linear-gradient(to bottom, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 100%);
+            box-shadow: 0 20px 50px rgba(255,255,255,0.1);
+            clip-path: polygon(5% 0, 95% 0, 100% 100%, 0% 100%);
+        }
+        .seat-selected {
+            background-color: #a413ec !important;
+            box-shadow: 0 0 10px rgba(164, 19, 236, 0.6);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-background-dark font-display text-gray-800 dark:text-gray-200">
+<div class="relative w-full">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="w-full px-4 sm:px-8 py-12 md:py-16">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row gap-8">
+
+            <div class="flex-grow">
+                <div class="text-center mb-8">
+                    <h1 class="text-3xl md:text-4xl font-black text-white tracking-tighter leading-tight uppercase">Chọn Ghế</h1>
+                    <p class="text-white/70 mt-2" th:text="${showtime != null ? showtime.cinemaName + ' - ' + showtime.roomName : 'Rạp / Phòng chiếu'}">CGV Vincom Center Bà Triệu - Phòng chiếu 4</p>
+                </div>
+
+                <div class="bg-[#140b18] px-4 py-8 sm:p-8 rounded-xl border border-white/5">
+                    <div class="w-full text-center mb-12 relative">
+                        <div class="w-3/4 mx-auto h-4 bg-white/20 rounded-full blur-md absolute top-0 left-0 right-0"></div>
+                        <div class="screen-curved bg-white/10 text-white/50 py-2 h-16 w-3/4 mx-auto mb-8 flex items-end justify-center">
+                            <p class="font-bold text-sm tracking-widest">MÀN HÌNH</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-center gap-4 overflow-x-auto pb-4">
+                        <div th:if="${#lists.isEmpty(seatRows)}" class="text-white/60 text-sm">Không có dữ liệu ghế cho phòng chiếu này.</div>
+
+                        <div th:each="row : ${seatRows}"
+                             class="flex items-center gap-4">
+                            <span class="w-6 text-center text-white/50 font-medium"
+                                  th:text="${row.key}">A</span>
+                            <div class="flex gap-2 md:gap-3">
+                                <div th:each="seat : ${row.value}"
+                                     th:with="isBooked=${bookedSeatIds.contains(seat.id) || pendingSeatCodes.contains((row.key + seat.seatNumber).toUpperCase())}"
+                                     class="w-7 h-7 md:w-9 md:h-9 rounded-t-lg rounded-b-md transition-all border border-white/10 flex items-center justify-center text-[10px] md:text-xs font-bold text-white js-seat"
+                                     th:classappend="${isBooked} ? ' bg-red-900/80 cursor-not-allowed opacity-60' : (${seat.seatType != null and #strings.toLowerCase(seat.seatType.name) == 'vip'} ? ' bg-yellow-600 hover:bg-yellow-500 shadow-lg shadow-yellow-600/10 cursor-pointer hover:scale-110' : ' bg-[#4a3953] hover:bg-[#5f496b] shadow-lg shadow-[#4a3953]/20 cursor-pointer hover:scale-110')"
+                                     th:text="${isBooked ? '✕' : seat.seatNumber}"
+                                     th:attr="data-seat-id=${seat.id}, 
+                                             data-seat-code=${row.key + seat.seatNumber}, 
+                                             data-seat-surcharge=${seat.seatType != null && seat.seatType.surchargePrice != null ? seat.seatType.surchargePrice : 0}, 
+                                             data-status=${isBooked ? 'booked' : 'available'}">1</div>
+                            </div>
+                            <span class="w-6 text-center text-white/50 font-medium"
+                                  th:text="${row.key}">A</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 mt-12 pt-6 border-t border-white/10">
+                        <div class="flex items-center gap-2">
+                            <div class="w-5 h-5 rounded bg-[#4a3953]"></div>
+                            <span class="text-white/70 text-sm">Ghế thường</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-5 h-5 rounded bg-yellow-600"></div>
+                            <span class="text-white/70 text-sm">Ghế VIP</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-5 h-5 rounded bg-primary"></div>
+                            <span class="text-white/70 text-sm">Đang chọn</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-5 h-5 rounded bg-red-900/80 flex items-center justify-center text-xs text-white/80">✕</div>
+                            <span class="text-white/70 text-sm">Đã bán</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-full lg:w-96 flex-shrink-0">
+                <div class="bg-[#2b1933] rounded-xl p-6 sticky top-28 border border-white/5 shadow-2xl shadow-black/20">
+                    <div class="flex items-start gap-4">
+                        <div class="w-24 flex-shrink-0">
+                            <div class="w-full bg-center bg-no-repeat aspect-[2/3] bg-cover rounded-lg shadow-md"
+                                 th:style="${(showtime != null && showtime.movie != null && showtime.movie.posterUrl != null) ? 'background-image: url(' + showtime.movie.posterUrl + ')' : 'background-image: url(https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=600&auto=format&fit=crop)'}"></div>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold text-white leading-tight uppercase"
+                                th:text="${showtime != null && showtime.movie != null ? showtime.movie.title : 'Phim'}">Hành Tinh Giữa Các Vì Sao</h2>
+                            <div class="mt-2 flex items-center gap-x-2.5 text-sm text-white/60">
+                                <span th:text="${showtime != null && showtime.formatName != null ? showtime.formatName : 'Định dạng'}">Viễn tưởng</span>
+                                <span class="text-white/30">|</span>
+                                <span class="px-1.5 py-0.5 border border-white/30 rounded text-xs"
+                                      th:text="${showtime != null && showtime.dayType != null ? showtime.dayType.name : 'C13'}">C13</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-6 border-t border-white/10 space-y-3 text-white/80 text-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="font-medium text-white/60">Rạp chiếu</span>
+                            <span class="font-bold text-right text-white"
+                                  th:text="${showtime != null ? showtime.cinemaName : 'Rạp'}">CGV Vincom Bà Triệu</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="font-medium text-white/60">Phòng chiếu</span>
+                            <span class="font-bold text-right text-white"
+                                  th:text="${showtime != null ? showtime.roomName : 'Phòng'}">Phòng 04</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="font-medium text-white/60">Suất chiếu</span>
+                            <span class="font-bold text-right text-white"
+                                  th:text="${showtime != null && showtime.startTime != null ? #temporals.format(showtime.startTime, 'HH:mm - dd/MM/yyyy') : ''}">19:30 - 20/07/2024</span>
+                        </div>
+                        <div class="flex items-start justify-between">
+                            <span class="font-medium text-white/60">Ghế đã chọn</span>
+                            <div class="font-bold text-right text-primary">
+                                <p id="selectedSeatsText">—</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="checkoutForm" th:action="@{/confirm}" method="get" class="mt-6 pt-6 border-t border-white/10">
+                        <input type="hidden" name="showtimeId" th:value="${showtime.id}">
+                        <input type="hidden" name="seats" id="selectedSeatsInput">
+                        <input type="hidden" name="totalPrice" id="totalPriceInput">
+                        <div class="flex items-baseline justify-between">
+                            <span class="text-lg font-medium text-white/80">Tạm tính</span>
+                            <span class="text-3xl font-black text-primary tracking-tight" id="totalPriceAmount">0₫</span>
+                        </div>
+                        <button type="submit" class="mt-6 flex w-full min-w-[120px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-6 bg-primary text-white text-base font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors shadow-lg shadow-primary/30">
+                            <span class="truncate">Tiếp tục thanh toán</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-[#140b18] border-t border-white/10 mt-20">
+        <div class="max-w-screen-2xl mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-40 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="md:col-span-1">
+                    <div class="flex items-center gap-4 text-white">
+                        <div class="size-6 text-primary">
+                            <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M4 4H17.3334V17.3334H30.6666V30.6666H44V44H4V4Z" fill="currentColor"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-white text-xl font-bold leading-tight tracking-[-0.015em]">CinemaGo</h2>
+                    </div>
+                    <p class="mt-4 text-sm text-white/60">Trang web đặt vé xem phim hàng đầu Việt Nam.</p>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Phim</h3>
+                    <ul class="mt-4 space-y-2">
+                        <li><a class="text-sm text-white/60 hover:text-white" href="#">Phim đang chiếu</a></li>
+                        <li><a class="text-sm text-white/60 hover:text-white" href="#">Phim sắp chiếu</a></li>
+                        <li><a class="text-sm text-white/60 hover:text-white" href="#">Suất chiếu đặc biệt</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Hỗ trợ</h3>
+                    <ul class="mt-4 space-y-2">
+                        <li><a class="text-sm text-white/60 hover:text-white" href="#">Về chúng tôi</a></li>
+                        <li><a class="text-sm text-white/60 hover:text-white" href="#">Câu hỏi thường gặp</a></li>
+                        <li><a class="text-sm text-white/60 hover:text-white" href="#">Điều khoản dịch vụ</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Liên hệ</h3>
+                    <ul class="mt-4 space-y-2 text-sm text-white/60">
+                        <li>Email: support@cinemago.vn</li>
+                        <li>Hotline: 1900 1234</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-12 border-t border-white/10 pt-8 text-center text-sm text-white/50">
+                © 2024 CinemaGo. All rights reserved.
+            </div>
+        </div>
+    </footer>
+</div>
+
+<script th:inline="javascript">
+    (() => {
+        const seats = Array.from(document.querySelectorAll('.js-seat'));
+        const selectedSeatsText = document.getElementById('selectedSeatsText');
+        const totalPriceAmount = document.getElementById('totalPriceAmount');
+        const selectedSeatsInput = document.getElementById('selectedSeatsInput');
+        const totalPriceInput = document.getElementById('totalPriceInput');
+        const checkoutForm = document.getElementById('checkoutForm');
+        const selected = new Set();
+
+        const basePrice = /*[[${showtime != null && showtime.basePrice != null ? showtime.basePrice : 0}]]*/ 0;
+        const daySurcharge = /*[[${showtime != null && showtime.copiedDaySurcharge != null ? showtime.copiedDaySurcharge : 0}]]*/ 0;
+        const formatSurcharge = /*[[${showtime != null && showtime.copiedFormatSurcharge != null ? showtime.copiedFormatSurcharge : 0}]]*/ 0;
+
+        const seatMap = new Map();
+        seats.forEach(seat => seatMap.set(seat.dataset.seatCode, seat));
+
+        const formatCurrency = (value) =>
+            value.toLocaleString('vi-VN', {style: 'currency', currency: 'VND'});
+
+        function seatPrice(seat) {
+            const seatSurcharge = parseFloat(seat.dataset.seatSurcharge || '0');
+            return basePrice + daySurcharge + formatSurcharge + seatSurcharge;
+        }
+
+        function renderSelected() {
+            const list = Array.from(selected).sort();
+            selectedSeatsText.textContent = list.length ? list.join(', ') : '—';
+            if (selectedSeatsInput) {
+                selectedSeatsInput.value = list.join(',');
+            }
+
+            let total = 0;
+            list.forEach(code => {
+                const seat = seatMap.get(code);
+                if (seat) total += seatPrice(seat);
+            });
+            totalPriceAmount.textContent = formatCurrency(total);
+            if (totalPriceInput) {
+                totalPriceInput.value = total;
+            }
+        }
+
+        seats.forEach(seat => {
+            const status = seat.dataset.status;
+            if (status === 'booked') {
+                // Ghế đã bán - không cho click
+                seat.style.pointerEvents = 'none';
+                return;
+            }
+
+            seat.addEventListener('click', () => {
+                const code = seat.dataset.seatCode;
+                if (!code) return;
+                
+                // Double check status
+                if (seat.dataset.status === 'booked') return;
+
+                const isSelected = seat.classList.toggle('seat-selected');
+                if (isSelected) {
+                    selected.add(code);
+                } else {
+                    selected.delete(code);
+                }
+                renderSelected();
+            });
+        });
+
+        if (checkoutForm) {
+            checkoutForm.addEventListener('submit', (e) => {
+                if (!selected.size) {
+                    e.preventDefault();
+                    alert('Vui lòng chọn ít nhất 1 ghế trước khi thanh toán');
+                }
+            });
+        }
+
+        renderSelected();
+    })();
+    document.addEventListener("DOMContentLoaded", function () {
+        const userMenuButton = document.getElementById("userMenuButton");
+        const userDropdown = document.getElementById("userDropdown");
+
+        if (userMenuButton && userDropdown) {
+            userMenuButton.addEventListener("click", function (event) {
+                event.stopPropagation();
+                userDropdown.classList.toggle("hidden");
+            });
+
+            // Click outside → close
+            document.addEventListener("click", function () {
+                userDropdown.classList.add("hidden");
+            });
+
+            // Prevent closing when clicking inside dropdown
+            userDropdown.addEventListener("click", function (event) {
+                event.stopPropagation();
+            });
+        }
+    });
+</script>
+</body>
+</html>

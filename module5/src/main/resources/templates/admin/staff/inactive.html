@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Nhân viên không hoạt động</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <!-- GIỮ NGUYÊN STYLE NHƯ TRANG LIST CHÍNH -->
+  <style>
+    :root {
+      --color-primary-bg: #1A092D;
+      --color-secondary-bg: #220B38;
+      --color-tertiary-bg: #2D1445;
+      --color-accent: #A926F7;
+      --color-text: #E0E0E0;
+      --color-text-muted: #999999;
+      --color-border: #3A1F52;
+    }
+
+    .content-section {
+      padding: 30px;
+      background-color: var(--color-primary-bg) !important;
+    }
+
+    /* THANH TÌM KIẾM – GIỮ NGUYÊN */
+    .search-container {
+      position: relative;
+      flex: 1;
+      min-width: 300px;
+      max-width: 700px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 56px;
+      padding: 0 70px 0 24px;
+      font-size: 1.05rem;
+      font-weight: 500;
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      background-color: var(--color-tertiary-bg);
+      color: var(--color-text);
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 4px rgba(169, 38, 247, 0.25);
+    }
+
+    .search-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--color-accent);
+      color: white;
+      border: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 64px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--color-text-muted);
+      font-size: 18px;
+      cursor: pointer;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: none;
+    }
+
+    .clear-search.show {
+      display: block;
+    }
+
+    /* TABLE WRAPPER – GIỮ NGUYÊN */
+    .table-wrapper {
+      background-color: rgba(26, 9, 45, 0.55);
+      border-radius: 12px;
+      border: 1px solid var(--color-border);
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    .table-heading h3 {
+      color: var(--color-text);
+      font-size: 18px;
+      margin: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: linear-gradient(135deg, #2D1445 0%, #3A1F52 100%);
+    }
+
+    th {
+      padding: 15px;
+      text-align: left;
+      color: var(--color-accent);
+      font-weight: bold;
+    }
+
+    td {
+      padding: 15px;
+      border-bottom: 1px solid var(--color-border);
+      color: var(--color-text);
+    }
+
+    tbody tr:hover {
+      background-color: rgba(169, 38, 247, 0.1);
+    }
+
+    .avatar-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--color-accent);
+    }
+
+    .badge {
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+
+<body>
+
+<div th:replace="~{admin/layout :: layout(
+        content = ~{this :: content},
+        pageTitle = 'Nhân viên không hoạt động',
+        activeMenu = 'staffs'
+    )}">
+
+  <div th:fragment="content">
+    <div class="content-section">
+
+      <!-- TIÊU ĐỀ + NÚT QUAY LẠI -->
+      <div class="d-flex justify-content-between align-items-center mb-5 flex-wrap gap-3">
+        <div>
+          <h2 class="text-warning fw-bold mb-1">Nhân viên không hoạt động</h2>
+          <p class="text-muted mb-0">Danh sách nhân viên đã bị khóa tài khoản</p>
+        </div>
+        <a th:href="@{/admin/staffs}" class="btn btn-primary px-5 py-3 shadow-sm">
+          <i class="fas fa-users me-2"></i> Quay lại danh sách hoạt động
+        </a>
+      </div>
+
+      <!-- THANH TÌM KIẾM -->
+      <div class="search-container mb-5">
+        <form th:action="@{/admin/staffs/inactive}" method="get" id="searchForm">
+          <input type="text"
+                 name="search"
+                 th:value="${search}"
+                 class="search-input"
+                 placeholder="Tìm kiếm theo tên, email, CMND/CCCD, SĐT..."
+                 id="searchInput">
+          <button type="submit" class="search-btn">
+            <i class="fas fa-search"></i>
+          </button>
+          <button type="button" class="clear-search" id="clearBtn">
+            <i class="fas fa-times"></i>
+          </button>
+        </form>
+      </div>
+
+      <!-- BẢNG DANH SÁCH -->
+      <div class="table-wrapper" th:if="${not #lists.isEmpty(staffPage.content)}">
+        <div class="table-heading mb-4">
+          <h3>Danh sách nhân viên bị khóa</h3>
+          <span th:text="${staffPage.totalElements} + ' nhân viên'">0 nhân viên</span>
+        </div>
+        <table>
+          <thead>
+          <tr>
+            <th>Mã NV</th>
+            <th>Họ tên</th>
+            <th>CMND/CCCD</th>
+            <th>Email</th>
+            <th>SĐT</th>
+            <th>Địa chỉ</th>
+            <th class="text-center">Thao tác</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="s : ${staffPage.content}">
+            <td class="fw-bold" style="color: var(--color-accent);" th:text="${s.staffCode}">NV0001</td>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img th:if="${s.avatarUrl}" th:src="${s.avatarUrl}" class="avatar-thumb" alt="Avatar">
+                <img th:unless="${s.avatarUrl}" src="/images/default-avatar.png" class="avatar-thumb" alt="Avatar">
+                <div>
+                  <span th:text="${s.fullName}">Nguyễn Văn A</span>
+                  <span class="badge bg-danger ms-2">Đã khóa</span>
+                </div>
+              </div>
+            </td>
+            <td th:text="${s.idCard}">123456789</td>
+            <td th:text="${s.email}">a@example.com</td>
+            <td th:text="${s.phone}">0901234567</td>
+            <td th:text="${s.address}">TP.HCM</td>
+            <td class="text-center">
+              <div class="actions d-flex justify-content-center gap-2">
+                <a th:href="@{/admin/staffs/edit/{id}(id=${s.id})}"
+                   class="btn btn-success btn-sm"
+                   title="Mở khóa / Sửa thông tin">
+                  <i class="fas fa-unlock-alt"></i> Mở khóa
+                </a>
+              </div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div class="text-center py-5" th:if="${#lists.isEmpty(staffPage.content)}">
+        <i class="fas fa-users-slash fa-5x text-muted mb-4 opacity-50"></i>
+        <h3 class="text-muted">Không có nhân viên nào bị khóa</h3>
+        <p class="text-muted">Tất cả nhân viên hiện đang hoạt động bình thường</p>
+        <a th:href="@{/admin/staffs}" class="btn btn-primary mt-3">
+          <i class="fas fa-arrow-left me-2"></i> Quay lại danh sách hoạt động
+        </a>
+      </div>
+
+      <!-- PHÂN TRANG – GIỮ NGUYÊN NHƯ LIST CHÍNH -->
+      <nav aria-label="Page navigation" class="mt-5" th:if="${staffPage.totalPages > 1}">
+        <div class="d-flex justify-content-center align-items-center gap-5 flex-wrap">
+          <ul class="pagination mb-0">
+            <li class="page-item" th:classappend="${staffPage.first} ? 'disabled'">
+              <a class="page-link rounded-start" th:href="@{/admin/staffs/inactive(page=0, size=${staffPage.size}, search=${search})}">
+                <i class="fas fa-angle-double-left"></i> Đầu
+              </a>
+            </li>
+            <li class="page-item" th:classappend="${staffPage.number == 0} ? 'disabled'">
+              <a class="page-link" th:href="@{/admin/staffs/inactive(page=${staffPage.number - 1}, size=${staffPage.size}, search=${search})}">
+                <i class="fas fa-angle-left"></i> Trước
+              </a>
+            </li>
+          </ul>
+
+          <div class="fw-bold text-center px-4" style="font-size: 1.2rem; color: var(--color-accent);">
+            Trang
+            <span th:text="${staffPage.number + 1}"
+                  class="mx-2 px-3 py-2 rounded-pill text-white fw-bold shadow-sm"
+                  style="background: linear-gradient(135deg, var(--color-accent), #8b6bff);">
+                            1
+                        </span>
+            /
+            <span th:text="${staffPage.totalPages}" class="text-white fw-bold ms-1">1</span>
+          </div>
+
+          <ul class="pagination mb-0">
+            <li class="page-item" th:classappend="${staffPage.last} ? 'disabled'">
+              <a class="page-link" th:href="@{/admin/staffs/inactive(page=${staffPage.number + 1}, size=${staffPage.size}, search=${search})}">
+                Sau <i class="fas fa-angle-right"></i>
+              </a>
+            </li>
+            <li class="page-item" th:classappend="${staffPage.last} ? 'disabled'">
+              <a class="page-link rounded-end" th:href="@{/admin/staffs/inactive(page=${staffPage.totalPages - 1}, size=${staffPage.size}, search=${search})}">
+                Cuối <i class="fas fa-angle-double-right"></i>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPT GIỮ NGUYÊN NHƯ LIST -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('searchInput');
+    const clearBtn = document.getElementById('clearBtn');
+
+    searchInput?.addEventListener('input', function () {
+      clearBtn.classList.toggle('show', this.value.length > 0);
+    });
+
+    clearBtn?.addEventListener('click', function () {
+      searchInput.value = '';
+      clearBtn.classList.remove('show');
+      searchInput.focus();
+    });
+  });
+</script>
+
+</body>
+</html>

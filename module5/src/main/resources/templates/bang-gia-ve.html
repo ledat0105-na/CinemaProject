@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng Giá Vé - CinemaGo</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"/>
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#a413ec",
+                        accent: "#e91e63",
+                        bg: "#0a0a0f",
+                        card: "#14141a1a",
+                        card2: "#1b1b22",
+                        textSoft: "#b9a6c9",
+                    },
+                    fontFamily: { display: ["Be Vietnam Pro", "sans-serif"] }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .glass { backdrop-filter: blur(14px); }
+        .shimmer { position: relative; overflow: hidden; }
+        .shimmer::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            animation: shine 3s infinite;
+        }
+        @keyframes shine { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+        .price-card {
+            transition: 0.35s ease;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .price-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(164,19,236,0.25);
+        }
+        body { background: #0a0a0f; }
+    </style>
+</head>
+
+<body class="bg-bg text-gray-200 font-display min-h-screen">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="max-w-7xl mx-auto px-6 md:px-20 py-16">
+
+    <!-- HERO -->
+    <div class="text-center py-12">
+        <p class="text-primary font-bold tracking-widest text-sm mb-4">CinemaGo • Chính thức</p>
+        <h1 class="text-5xl md:text-6xl font-black bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+            Bảng Giá Vé
+        </h1>
+        <div class="w-32 h-1 bg-primary mx-auto mt-6 rounded-full shadow-[0_0_20px_rgba(164,19,236,0.8)]"></div>
+        <p class="text-textSoft mt-6 text-lg">Áp dụng toàn hệ thống từ ngày 01/12/2025</p>
+    </div>
+
+    <!-- GIÁ VÉ THEO NGÀY -->
+    <section class="mb-20">
+        <h2 class="text-3xl md:text-4xl font-black mb-10 text-center text-white">Giá vé theo ngày chiếu</h2>
+        <div class="grid md:grid-cols-3 gap-8">
+
+            <!-- Thứ 2 - Thứ 5 -->
+            <div class="price-card bg-card glass rounded-2xl p-8 text-center hover:border-primary/50">
+                <h3 class="text-2xl font-bold text-textSoft mb-4">Thứ 2 → Thứ 5</h3>
+                <p class="text-5xl font-black text-primary shimmer mb-3">
+                    <span th:text="${#numbers.formatInteger(weekdayPrice, 3, 'DEFAULT')} + 'đ'">45.000đ</span>
+                </p>
+                <p class="text-textSoft">Giá vé chuẩn • Áp dụng 2D/3D</p>
+            </div>
+
+            <!-- Thứ 6 - Chủ Nhật -->
+            <div class="price-card bg-card glass rounded-2xl p-8 text-center hover:border-primary/50">
+                <h3 class="text-2xl font-bold text-textSoft mb-4">Thứ 6 → Chủ Nhật</h3>
+                <p class="text-5xl font-black text-primary shimmer mb-3">
+                    <span th:text="${#numbers.formatInteger(weekendPrice, 3, 'DEFAULT')} + 'đ'">75.000đ</span>
+                </p>
+                <p class="text-textSoft">Phụ thu cuối tuần <span th:text="'+' + ${#numbers.formatInteger(15000, 3, 'DEFAULT')} + 'đ'">+15.000đ</span></p>
+            </div>
+
+            <!-- Lễ Tết -->
+            <div class="price-card bg-gradient-to-br from-primary/20 to-card2 rounded-2xl p-8 text-center border border-primary/40 shadow-[0_0_25px_rgba(164,19,236,0.4)]">
+                <h3 class="text-2xl font-bold text-primary mb-4">Lễ • Tết • Suất Đặc Biệt</h3>
+                <p class="text-5xl font-black text-primary shimmer mb-3">
+                    <span th:text="${#numbers.formatInteger(holidayPrice, 3, 'DEFAULT')} + 'đ'">75.000đ</span>
+                </p>
+                <p class="text-textSoft">Phụ thu lễ <span th:text="'+' + ${#numbers.formatInteger(30000, 3, 'DEFAULT')} + 'đ'">+30.000đ</span> • IMAX • 4DX</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- GIÁ VÉ GHẾ VIP THEO NGÀY CHIẾU -->
+    <section class="mb-20">
+        <h2 class="text-3xl md:text-4xl font-black mb-10 text-center text-white">
+            Giá vé ghế VIP theo ngày chiếu
+        </h2>
+        <div class="grid md:grid-cols-3 gap-8">
+
+            <!-- VIP: Thứ 2 → Thứ 5 -->
+            <div class="price-card bg-card glass rounded-2xl p-8 text-center hover:border-primary/50">
+                <div class="flex items-center justify-center gap-3 mb-4">
+                </div>
+                <h3 class="text-xl font-bold text-textSoft mb-6">Thứ 2 → Thứ 5</h3>
+                <p class="text-5xl font-black text-primary shimmer mb-3">
+                    <span th:text="${#numbers.formatInteger(weekdayPrice + vipSurcharge, 3, 'DEFAULT')} + 'đ'">95.000đ</span>
+                </p>
+                <p class="text-sm text-textSoft">= Giá chuẩn + 50.000đ phụ thu VIP</p>
+            </div>
+
+            <!-- VIP: Thứ 6 → Chủ Nhật -->
+            <div class="price-card bg-card glass rounded-2xl p-8 text-center hover:border-primary/50">
+                <div class="flex items-center justify-center gap-3 mb-4">
+
+                </div>
+                <h3 class="text-xl font-bold text-textSoft mb-6">Thứ 6 → Chủ Nhật</h3>
+                <p class="text-5xl font-black text-primary shimmer mb-3">
+                    <span th:text="${#numbers.formatInteger(weekendPrice + vipSurcharge, 3, 'DEFAULT')} + 'đ'">125.000đ</span>
+                </p>
+                <p class="text-sm text-textSoft">= Giá cuối tuần + 50.000đ phụ thu VIP</p>
+            </div>
+
+            <!-- VIP: Lễ Tết -->
+            <div class="price-card bg-gradient-to-br from-primary/20 to-card2 rounded-2xl p-8 text-center border border-primary/40 shadow-[0_0_25px_rgba(164,19,236,0.4)]">
+                <div class="flex items-center justify-center gap-3 mb-4">
+
+                </div>
+                <h3 class="text-xl font-bold text-primary mb-6">Lễ • Tết • Suất đặc biệt</h3>
+                <p class="text-5xl font-black text-primary shimmer mb-3">
+                    <span th:text="${#numbers.formatInteger(holidayPrice + vipSurcharge, 3, 'DEFAULT')} + 'đ'">125.000đ</span>
+                </p>
+                <p class="text-sm text-textSoft">= Giá lễ tết + 50.000đ phụ thu VIP</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ghi chú -->
+    <div class="text-center text-textSoft text-sm space-y-2 bg-card/50 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
+        <p>• Giá vé đã bao gồm 10% VAT</p>
+        <p>• Phụ thu định dạng phim (3D, IMAX, 4DX...) và loại ghế được cộng dồn</p>
+        <p>• Giá có thể thay đổi vào các dịp lễ lớn hoặc suất chiếu đặc biệt</p>
+        <p>• Khuyến mãi thành viên được áp dụng riêng</p>
+    </div>
+
+</main>
+
+<footer class="bg-card2 py-16 border-t border-white/10 text-center text-textSoft mt-20">
+    <p class="text-2xl font-bold text-white mb-2">CinemaGo</p>
+    <p>© 2025 CinemaGo — Trải nghiệm điện ảnh đỉnh cao.</p>
+</footer>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const userMenuButton = document.getElementById('userMenuButton');
+        const userDropdown   = document.getElementById('userDropdown');
+
+        if (userMenuButton && userDropdown) {
+            userMenuButton.addEventListener('click', function (e) {
+                e.stopPropagation();
+                userDropdown.classList.toggle('hidden');
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!userMenuButton.contains(e.target) && !userDropdown.contains(e.target)) {
+                    userDropdown.classList.add('hidden');
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="admin/layout :: layout(~{::section}, 'Thống kê – Thống kê xuất chiếu', 'stats_showtime')">
+<section th:fragment="content" class="content-body">
+    <meta charset="UTF-8">
+    <!-- Chart.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        :root {
+            --color-primary-bg: #1A092D;
+            --color-sidebar: #220B38;
+            --color-light-text: #EAEAEA;
+            --color-secondary-text: #B0B0B0;
+            --color-accent: #A926F7;
+            --color-accent-hover: #C55CFF;
+            --color-active-bg: #2D1445;
+            --color-border: #3A1F52;
+            --color-success: #27AE60;
+            --color-warning: #F39C12;
+            --color-info: #3498DB;
+        }
+        
+        .content-section {
+            background-color: var(--color-primary-bg) !important;
+            padding: 30px;
+        }
+
+        body {
+            background-color: var(--color-primary-bg) !important;
+        }
+
+        .main-content {
+            background-color: var(--color-primary-bg) !important;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--color-border);
+        }
+        
+        .section-title {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .section-title i {
+            font-size: 36px;
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #2D1445 0%, #3A1F52 100%);
+            border: 2px solid var(--color-accent);
+            border-radius: 16px;
+            padding: 30px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 25px rgba(169, 38, 247, 0.2);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(169, 38, 247, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+        
+        .stat-card:hover {
+            box-shadow: 0 12px 40px rgba(169, 38, 247, 0.4);
+            transform: translateY(-8px) scale(1.02);
+            border-color: var(--color-accent-hover);
+        }
+        
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(169, 38, 247, 0.4);
+        }
+        
+        .stat-card h3 {
+            font-size: 42px;
+            font-weight: 900;
+            margin: 0;
+            color: #FFFFFF;
+            line-height: 1.2;
+            background: linear-gradient(135deg, #FFFFFF 0%, var(--color-accent-hover) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-card p {
+            color: var(--color-secondary-text);
+            font-size: 14px;
+            margin: 10px 0 0 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+        
+        .chart-container {
+            background: linear-gradient(135deg, #2D1445 0%, #3A1F52 100%);
+            border: 2px solid var(--color-accent);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .chart-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--color-light-text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .chart-area {
+            position: relative;
+            height: 400px;
+            padding: 20px;
+        }
+        
+        .table-container {
+            background: linear-gradient(135deg, #2D1445 0%, #3A1F52 100%);
+            border: 2px solid var(--color-accent);
+            border-radius: 16px;
+            padding: 0;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            animation: fadeInUp 1s ease-out;
+        }
+        
+        .table-header {
+            padding: 25px 30px;
+            border-bottom: 2px solid var(--color-border);
+            background: rgba(169, 38, 247, 0.1);
+        }
+        
+        .table-header h3 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--color-light-text);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        table thead tr {
+            background: linear-gradient(135deg, var(--color-active-bg) 0%, #3A1F52 100%);
+            color: var(--color-light-text);
+        }
+        
+        table th, table td {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--color-border);
+            color: var(--color-light-text);
+        }
+        
+        table th {
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--color-secondary-text);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        table tbody tr {
+            transition: all 0.3s ease;
+        }
+        
+        table tbody tr:hover {
+            background: rgba(169, 38, 247, 0.15);
+            transform: scale(1.01);
+        }
+        
+        table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            font-weight: 900;
+            font-size: 18px;
+            margin-right: 15px;
+        }
+        
+        .rank-badge.gold {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #000;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+        }
+        
+        .rank-badge.silver {
+            background: linear-gradient(135deg, #C0C0C0 0%, #808080 100%);
+            color: #000;
+            box-shadow: 0 4px 15px rgba(192, 192, 192, 0.4);
+        }
+        
+        .rank-badge.bronze {
+            background: linear-gradient(135deg, #CD7F32 0%, #8B4513 100%);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(205, 127, 50, 0.4);
+        }
+        
+        .rank-badge.other {
+            background: linear-gradient(135deg, var(--color-active-bg) 0%, #3A1F52 100%);
+            color: var(--color-light-text);
+            border: 2px solid var(--color-border);
+        }
+        
+        .showtime-info {
+            font-weight: 600;
+            color: var(--color-light-text);
+            font-size: 16px;
+        }
+        
+        .showtime-details {
+            font-size: 12px;
+            color: var(--color-secondary-text);
+            margin-top: 5px;
+        }
+        
+        .ticket-count {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--color-info);
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: var(--color-active-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-accent) 0%, var(--color-accent-hover) 100%);
+            border-radius: 10px;
+            transition: width 1s ease-out;
+            box-shadow: 0 0 10px rgba(169, 38, 247, 0.5);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--color-secondary-text);
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        .empty-state i {
+            font-size: 80px;
+            margin-bottom: 25px;
+            opacity: 0.3;
+            color: var(--color-accent);
+        }
+        
+        .empty-state p {
+            font-size: 18px;
+            margin-top: 20px;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-title {
+                font-size: 24px;
+            }
+            
+            table th, table td {
+                padding: 15px;
+                font-size: 14px;
+            }
+        }
+    </style>
+    
+    <div class="section-header">
+        <h2 class="section-title">
+            <i class="fas fa-video"></i>
+            Thống kê xuất chiếu
+        </h2>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="filter-container" style="background: linear-gradient(135deg, #2D1445 0%, #3A1F52 100%); border: 2px solid var(--color-accent); border-radius: 16px; padding: 20px; margin-bottom: 30px;">
+        <form method="get" action="/admin/stats/showtimes" style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap; width: 100%;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <label for="fromDate" style="color: var(--color-light-text); font-weight: 600; white-space: nowrap;">
+                    <i class="fas fa-calendar-day"></i> Từ ngày:
+                </label>
+                <input type="date" id="fromDate" name="fromDate" 
+                       th:value="${selectedFromDate}"
+                       style="padding: 10px 15px; border: 1px solid var(--color-border); border-radius: 8px; background-color: var(--color-active-bg); color: var(--color-light-text); font-size: 14px; min-width: 150px;">
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <label for="toDate" style="color: var(--color-light-text); font-weight: 600; white-space: nowrap;">
+                    <i class="fas fa-calendar-day"></i> Đến ngày:
+                </label>
+                <input type="date" id="toDate" name="toDate" 
+                       th:value="${selectedToDate}"
+                       style="padding: 10px 15px; border: 1px solid var(--color-border); border-radius: 8px; background-color: var(--color-active-bg); color: var(--color-light-text); font-size: 14px; min-width: 150px;">
+            </div>
+            <button type="submit" style="padding: 10px 20px; background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s;">
+                <i class="fas fa-filter"></i> Lọc
+            </button>
+            <a th:href="@{/admin/stats/showtimes}" style="text-decoration: none; display: inline-block; padding: 10px 20px; background: linear-gradient(135deg, #6C757D 0%, #5A6268 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s;">
+                <i class="fas fa-redo"></i> Xóa bộ lọc
+            </a>
+        </form>
+    </div>
+    
+    <!-- Summary Cards -->
+    <div class="stats-grid" th:if="${topShowtimes != null && !#lists.isEmpty(topShowtimes)}">
+        <div class="stat-card" style="animation-delay: 0.1s;">
+            <div class="stat-card-header">
+                <div>
+                    <p>Tổng số xuất chiếu</p>
+                    <h3 th:text="${#lists.size(topShowtimes)}">0</h3>
+                </div>
+                <div class="stat-card-icon">
+                    <i class="fas fa-video"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card" style="animation-delay: 0.2s;">
+            <div class="stat-card-header">
+                <div>
+                    <p>Tổng số vé bán</p>
+                    <h3 th:text="${totalTickets != null ? totalTickets : 0}">0</h3>
+                </div>
+                <div class="stat-card-icon" style="background: linear-gradient(135deg, #3498DB 0%, #5DADE2 100%);">
+                    <i class="fas fa-ticket-alt"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card" style="animation-delay: 0.3s;">
+            <div class="stat-card-header">
+                <div>
+                    <p>Xuất chiếu hàng đầu</p>
+                    <h3 th:text="${topShowtimes[0]?.ticketCount ?: 0} + ' vé'">0 vé</h3>
+                </div>
+                <div class="stat-card-icon" style="background: linear-gradient(135deg, #F39C12 0%, #F1C40F 100%);">
+                    <i class="fas fa-trophy"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card" style="animation-delay: 0.4s;">
+            <div class="stat-card-header">
+                <div>
+                    <p>Trung bình vé/xuất</p>
+                    <h3 th:with="avgTickets=${totalTickets != null && #lists.size(topShowtimes) > 0 ? (totalTickets / #lists.size(topShowtimes)) : 0}" 
+                        th:text="${#numbers.formatDecimal(avgTickets, 1, 'POINT', 1, 'POINT')}">0</h3>
+                </div>
+                <div class="stat-card-icon" style="background: linear-gradient(135deg, #27AE60 0%, #2ECC71 100%);">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Chart Section -->
+    <div class="chart-container" th:if="${topShowtimes != null && !#lists.isEmpty(topShowtimes)}">
+        <div class="chart-header">
+            <h3 class="chart-title">
+                <i class="fas fa-chart-bar"></i>
+                Top 10 xuất chiếu bán chạy nhất
+            </h3>
+        </div>
+        <div class="chart-area">
+            <canvas id="showtimeChart"></canvas>
+        </div>
+        <!-- Store chart data in a hidden element -->
+        <div id="chartDataContainer" th:attr="data-chart-json=${chartDataJson != null ? chartDataJson : '[]'}" style="display: none;"></div>
+    </div>
+    
+    <!-- Showtimes Statistics Table -->
+    <div class="table-container" th:if="${topShowtimes != null && !#lists.isEmpty(topShowtimes)}">
+        <div class="table-header">
+            <h3>
+                <i class="fas fa-list"></i>
+                Bảng xếp hạng xuất chiếu
+            </h3>
+        </div>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                <tr>
+                    <th style="width: 80px;">Hạng</th>
+                    <th>Thông tin xuất chiếu</th>
+                    <th class="text-center">Số vé bán</th>
+                    <th style="width: 200px;">Tỷ lệ</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="showtime, iterStat : ${topShowtimes}" th:style="${iterStat.index < 3 ? 'background: rgba(169, 38, 247, 0.05);' : ''}">
+                    <td>
+                        <span th:if="${iterStat.index == 0}" class="rank-badge gold">
+                            <i class="fas fa-crown"></i>
+                        </span>
+                        <span th:if="${iterStat.index == 1}" class="rank-badge silver">
+                            <i class="fas fa-medal"></i>
+                        </span>
+                        <span th:if="${iterStat.index == 2}" class="rank-badge bronze">
+                            <i class="fas fa-award"></i>
+                        </span>
+                        <span th:if="${iterStat.index > 2}" class="rank-badge other" th:text="${iterStat.index + 1}">4</span>
+                    </td>
+                    <td>
+                        <div class="showtime-info" th:text="${showtime.movieTitle} + ' - ' + ${#temporals.format(showtime.startTime, 'dd/MM/yyyy HH:mm')}">Phim - 08:00:00</div>
+                        <div class="showtime-details" th:text="${showtime.cinemaName} + ' - ' + ${showtime.roomName}">Rạp - Phòng</div>
+                    </td>
+                    <td class="text-center">
+                        <span class="ticket-count" th:text="${showtime.ticketCount}">0</span>
+                    </td>
+                    <td>
+                        <div class="progress-container">
+                            <div class="progress-bar" 
+                                 th:style="'width: ' + ${showtime.percentage != null ? showtime.percentage : 0} + '%;'">
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div th:if="${topShowtimes == null || #lists.isEmpty(topShowtimes)}" class="empty-state">
+        <i class="fas fa-video"></i>
+        <p>Chưa có dữ liệu thống kê</p>
+    </div>
+    
+    <script th:if="${topShowtimes != null && !#lists.isEmpty(topShowtimes)}">
+        function initShowtimeChart() {
+            // Check if Chart.js is loaded
+            if (typeof Chart === 'undefined') {
+                console.log('Chart.js not loaded yet, retrying...');
+                setTimeout(initShowtimeChart, 100);
+                return;
+            }
+            
+            // Get chart data from hidden element
+            const chartDataContainer = document.getElementById('chartDataContainer');
+            let chartDataJsonStr = '[]';
+            if (chartDataContainer) {
+                chartDataJsonStr = chartDataContainer.getAttribute('data-chart-json') || '[]';
+            }
+            console.log('Showtime Chart Data JSON:', chartDataJsonStr);
+            
+            let chartData = [];
+            try {
+                if (chartDataJsonStr && chartDataJsonStr !== '[]' && chartDataJsonStr.trim() !== '') {
+                    chartData = JSON.parse(chartDataJsonStr);
+                } else {
+                    chartData = [];
+                }
+            } catch (e) {
+                console.error('Error parsing chart data JSON:', e);
+                chartData = [];
+            }
+            
+            console.log('Parsed Chart Data:', chartData);
+            
+            // Prepare data arrays
+            const chartLabels = chartData.map(function(showtime) {
+                return showtime && showtime.label ? showtime.label : 'N/A';
+            });
+            
+            const chartTickets = chartData.map(function(showtime) {
+                return showtime && showtime.tickets ? parseInt(showtime.tickets) : 0;
+            });
+            
+            console.log('Showtime Chart Labels:', chartLabels);
+            console.log('Showtime Chart Tickets:', chartTickets);
+            
+            const ctx = document.getElementById('showtimeChart');
+            console.log('Canvas element:', ctx);
+            
+            if (ctx && chartLabels.length > 0 && typeof Chart !== 'undefined') {
+                const tickets = chartTickets;
+                
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: chartLabels,
+                        datasets: [{
+                            label: 'Số vé bán',
+                            data: tickets,
+                            backgroundColor: chartLabels.map((s, i) => {
+                                if (i === 0) return 'rgba(255, 215, 0, 0.8)';
+                                if (i === 1) return 'rgba(192, 192, 192, 0.8)';
+                                if (i === 2) return 'rgba(205, 127, 50, 0.8)';
+                                return 'rgba(169, 38, 247, 0.6)';
+                            }),
+                            borderColor: chartLabels.map((s, i) => {
+                                if (i === 0) return 'rgba(255, 215, 0, 1)';
+                                if (i === 1) return 'rgba(192, 192, 192, 1)';
+                                if (i === 2) return 'rgba(205, 127, 50, 1)';
+                                return 'rgba(169, 38, 247, 1)';
+                            }),
+                            borderWidth: 2,
+                            borderRadius: 8,
+                            borderSkipped: false,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(45, 20, 69, 0.95)',
+                                titleColor: '#EAEAEA',
+                                bodyColor: '#EAEAEA',
+                                borderColor: '#A926F7',
+                                borderWidth: 2,
+                                padding: 15,
+                                callbacks: {
+                                    label: function(context) {
+                                        return 'Số vé: ' + new Intl.NumberFormat('vi-VN').format(context.parsed.y);
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    color: '#B0B0B0',
+                                    font: {
+                                        size: 12
+                                    }
+                                },
+                                grid: {
+                                    color: 'rgba(58, 31, 82, 0.5)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#B0B0B0',
+                                    font: {
+                                        size: 11
+                                    }
+                                },
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        },
+                        animation: {
+                            duration: 2000,
+                            easing: 'easeOutQuart'
+                        }
+                    }
+                });
+                console.log('Showtime Chart created successfully!');
+            } else {
+                console.error('Cannot create showtime chart:', {
+                    ctx: ctx,
+                    labelsLength: chartLabels ? chartLabels.length : 0,
+                    chartAvailable: typeof Chart !== 'undefined'
+                });
+            }
+            
+            setTimeout(() => {
+                document.querySelectorAll('.progress-bar').forEach(bar => {
+                    const width = bar.style.width;
+                    bar.style.width = '0%';
+                    setTimeout(() => {
+                        bar.style.width = width;
+                    }, 100);
+                });
+            }, 500);
+        }
+        
+        // Initialize chart when DOM is ready and Chart.js is loaded
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initShowtimeChart);
+        } else {
+            initShowtimeChart();
+        }
+    </script>
+</section>
+</html>

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html class="dark" lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Thanh toán</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+
+    <style>
+        :root {
+            --bg-main: #0b0616;
+            --bg-card: #140a2b;
+            --bg-card-2: #1c0f3a;
+
+            --purple-main: #9333ea;
+            --purple-hover: #a855f7;
+            --purple-glow: rgba(168, 85, 247, 0.45);
+
+            --border-purple: rgba(168, 85, 247, 0.25);
+            --text-muted: #b9a9e6;
+        }
+
+        body {
+            font-family: "Be Vietnam Pro", sans-serif;
+            background: radial-gradient(80% 60% at 50% 0%, #1c0f3a 0%, #0b0616 60%);
+        }
+
+        /* ===== CARD ===== */
+        .card {
+            background: linear-gradient(180deg, var(--bg-card-2), var(--bg-card));
+            border: 1px solid var(--border-purple);
+            border-radius: 1rem;
+        }
+
+        /* ===== INPUT ===== */
+        input {
+            background: #0b0616 !important;
+            border: 1px solid var(--border-purple) !important;
+            color: white;
+        }
+
+        input::placeholder {
+            color: var(--text-muted);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--purple-main);
+            box-shadow: 0 0 0 2px var(--purple-glow);
+        }
+
+        /* ===== BUTTON ===== */
+        .btn-purple {
+            background: linear-gradient(135deg, #9333ea, #a855f7);
+            color: white;
+            font-weight: 500;
+            transition: all .25s ease;
+        }
+
+        .btn-purple:hover {
+            box-shadow: 0 0 20px var(--purple-glow);
+            transform: translateY(-1px);
+        }
+
+        .pay-btn {
+            background: linear-gradient(135deg, #2a124f, #1c0f3a);
+            border: 1px solid var(--border-purple);
+            border-radius: .75rem;
+            padding: 1rem;
+            color: white;
+            transition: all .25s ease;
+        }
+
+        .pay-btn:hover {
+            background: linear-gradient(135deg, var(--purple-main), var(--purple-hover));
+            box-shadow: 0 0 20px var(--purple-glow);
+            transform: translateY(-1px);
+        }
+
+        /* ===== MODAL ===== */
+        .modal-input {
+            width: 100%;
+            margin-bottom: .5rem;
+            padding: .5rem;
+            background: #0b0616;
+            border: 1px solid var(--border-purple);
+            border-radius: .5rem;
+        }
+    </style>
+</head>
+
+<body class="text-white">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="min-h-screen flex flex-col px-4 lg:px-8 xl:px-12 py-6">
+    <div class="flex flex-col lg:flex-row gap-10 w-full max-w-[1280px] mx-auto">
+
+        <!-- LEFT -->
+        <main class="flex-1 max-w-[650px]">
+
+            <h1 class="text-4xl font-black mb-6">Thanh toán</h1>
+
+            <!-- MEMBER -->
+            <section class="card p-6 mb-8">
+                <h3 class="text-lg font-bold mb-4">Thông tin thành viên</h3>
+                <div class="flex gap-3">
+                    <input id="memberCode" placeholder="Nhập mã thành viên"
+                           class="flex-1 px-3 py-2 rounded-lg"/>
+                    <button id="btnCheckMember"
+                            class="px-4 py-2 rounded-lg btn-purple">
+                        Tra cứu
+                    </button>
+                </div>
+                <div id="memberResult" class="mt-3 text-sm"></div>
+            </section>
+
+            <!-- PROMO -->
+            <section class="card p-6 mb-8">
+                <h3 class="text-lg font-bold mb-4">Mã giảm giá</h3>
+                <div class="flex gap-3">
+                    <input id="discountCode" placeholder="Nhập mã giảm giá"
+                           class="flex-1 px-3 py-2 rounded-lg"/>
+                    <button id="btnCheckDiscount"
+                            class="px-4 py-2 rounded-lg btn-purple">
+                        Áp dụng
+                    </button>
+                </div>
+                <div id="discountResult" class="mt-3 text-sm"></div>
+            </section>
+
+            <!-- PAYMENT -->
+            <section class="card p-6">
+                <h3 class="text-lg font-bold mb-4">Phương thức thanh toán</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <button id="btnCash" class="pay-btn">Tiền mặt</button>
+                        <button id="btnSePay" class="pay-btn w-full">
+                            Chuyển khoản
+                        </button>
+                    <button id="btnPoint" class="pay-btn">Đổi điểm</button>
+                </div>
+            </section>
+        </main>
+
+        <!-- RIGHT -->
+        <aside class="w-full lg:w-1/3 lg:max-w-sm">
+            <div class="card p-6 sticky top-10">
+
+                <h3 class="text-lg font-bold pb-4 border-b border-purple-500/30">
+                    Tóm tắt
+                </h3>
+
+                <div class="mt-6 space-y-3 text-sm text-[var(--text-muted)]">
+                    <div class="flex justify-between">
+                        <span>Phim:</span>
+                        <span class="text-white font-medium" th:text="${showtime.movieTitle}"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Phòng:</span>
+                        <span class="text-white font-medium" th:text="${showtime.room?.name}"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Ghế:</span>
+                        <span class="text-white font-medium" th:text="${selectedSeats}"></span>
+                    </div>
+                </div>
+
+                <div class="border-t border-purple-500/30 my-6"></div>
+
+                <div class="flex justify-between items-center">
+                    <p class="text-lg font-bold">Tổng cộng</p>
+                    <p id="summaryTotal"
+                       class="text-2xl font-black text-purple-400"
+                       th:text="${#numbers.formatDecimal(totalPrice,0,'POINT',0,'COMMA')} + ' đ'">
+                    </p>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<!-- MODAL -->
+<div id="customerModal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center">
+    <div class="card p-6 w-96">
+        <h3 class="font-bold mb-4">Thông tin khách hàng</h3>
+
+        <input id="cusName" class="modal-input" placeholder="Họ tên">
+        <p id="errName" class="text-red-500 text-xs mb-2 hidden"></p>
+
+        <input id="cusEmail" class="modal-input" placeholder="Email">
+        <p id="errEmail" class="text-red-500 text-xs mb-2 hidden"></p>
+
+        <input id="cusPhone" class="modal-input" placeholder="Số điện thoại">
+        <p id="errPhone" class="text-red-500 text-xs mb-2 hidden"></p>
+
+        <div class="flex gap-2 mt-3">
+            <button id="confirmCash" class="flex-1 btn-purple py-2 rounded">
+                Xác nhận
+            </button>
+            <button onclick="closeModal()" class="flex-1 bg-gray-600 py-2 rounded">
+                Huỷ
+            </button>
+        </div>
+    </div>
+</div>
+<script th:inline="javascript">
+    const SHOWTIME_ID = [[${showtime.id}]];
+    const SEAT_IDS = [[${seatIds}]];
+
+    let finalAmount = [[${totalPrice}]];
+    let originalAmount = finalAmount; // ✅ GIÁ GỐC
+
+    let hasMember = false;
+    let appliedPromo = null;
+
+    let guestPaymentMethod = "CASH";
+
+
+    // ===== CHECK MEMBER =====
+    btnCheckMember.onclick = () => {
+        const code = memberCode.value.trim();
+        if (!code) return;
+
+        fetch(`/staff/booking/check-member?memberCode=${encodeURIComponent(code)}`)
+            .then(res => {
+                if (!res.ok) throw new Error();
+                return res.json();
+            })
+            .then(data => {
+
+                const div = document.getElementById("memberResult");
+
+                if (!data.found) {
+                    hasMember = false;
+                    div.innerHTML =
+                        `<span class="text-red-500">${data.message}</span>`;
+                    return;
+                }
+
+                // ✅ ĐÁNH DẤU ĐÃ CÓ MEMBER
+                hasMember = true;
+
+                // ✅ HIỂN THỊ ĐÚNG FORMAT BẠN MUỐN
+                div.innerHTML = `
+                    <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+
+                        <div>
+                            <p class="text-[#90a4cb]">Mã thành viên</p>
+                            <p class="font-medium">${data.membershipCode}</p>
+                        </div>
+
+                        <div>
+                            <p class="text-[#90a4cb]">Họ và tên</p>
+                            <p class="font-medium">${data.name}</p>
+                        </div>
+
+                        <div>
+                            <p class="text-[#90a4cb]">Điểm</p>
+                            <p class="font-medium">${data.points}</p>
+                        </div>
+
+                        <div>
+                            <p class="text-[#90a4cb]">Số điện thoại</p>
+                            <p class="font-medium">${data.phone}</p>
+                        </div>
+
+                    </div>
+                `;
+            })
+            .catch(() => {
+                hasMember = false;
+                memberResult.innerHTML =
+                    `<span class="text-red-500">Không tìm thấy thành viên</span>`;
+            });
+    };
+
+    // ===== APPLY PROMO (CHỈ TÍNH, CHƯA LƯU DB) =====
+    btnCheckDiscount.onclick = () => {
+        console.log("🔍 Button clicked!")
+
+        // 🚫 ĐÃ ÁP DỤNG → KHÔNG CHO ÁP DỤNG TIẾP
+        if (appliedPromo) {
+            discountResult.innerHTML =
+                `<span class="text-yellow-400">Mã giảm giá đã được áp dụng</span>`;
+            return;
+        }
+
+        if (!hasMember) {
+            discountResult.innerHTML =
+                `<span class="text-red-500">Vui lòng tra cứu thành viên trước</span>`;
+            return;
+        }
+
+        const code = discountCode.value.trim();
+        console.log("📝 Discount code:", code);
+        if (!code) return;
+
+        // ⚠️ LUÔN GỬI GIÁ GỐC
+        fetch(`/staff/booking/check-promo?membershipCode=${memberCode.value}&code=${code}&total=${originalAmount}`)
+            .then(r => r.json())
+            .then(d => {
+                console.log("API Response:", d);
+                console.log("💰 Final Price:", d.finalPrice);
+                if (!d.success) {
+                    discountResult.innerHTML =
+                        `<span class="text-red-500">${d.message}</span>`;
+                    return;
+                }
+
+                appliedPromo = code;
+                finalAmount = d.finalPrice;
+
+                console.log("Final Amount:", finalAmount);
+
+                summaryTotal.innerText =
+                    new Intl.NumberFormat('vi-VN').format(finalAmount) + ' đ';
+
+                discountResult.innerHTML =
+                    `<span class="text-green-500">Áp dụng mã thành công</span>`;
+
+                // 🔒 KHÓA INPUT & BUTTON
+                discountCode.disabled = true;
+                btnCheckDiscount.disabled = true;
+                btnCheckDiscount.classList.add("opacity-50", "cursor-not-allowed");
+
+                const sepayPromoInput = document.getElementById("sepayPromoCode");
+                sepayPromoInput.value = code;
+            });
+    };
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const btnSePay     = document.getElementById("btnSePay");
+        const btnCash      = document.getElementById("btnCash");
+        const btnPoint     = document.getElementById("btnPoint");
+        const confirmCash  = document.getElementById("confirmCash");
+
+        btnCash.onclick = () => {
+            guestPaymentMethod = "CASH";
+            hasMember ? submit("CASH") : openModal();
+        };
+        btnPoint.onclick = () => hasMember ? submit("POINT") : alert("Cần thành viên");
+        btnSePay.onclick = () => {
+            guestPaymentMethod = "SEPAY";
+            hasMember ? submit("SEPAY") : openModal();
+        };
+
+        confirmCash.onclick = () => {
+            hideError("errName");
+            hideError("errEmail");
+            hideError("errPhone");
+
+            const name  = cusName.value.trim();
+            const email = cusEmail.value.trim();
+            const phone = cusPhone.value.trim();
+
+            let valid = true;
+
+            // ===== EMAIL (OPTIONAL) =====
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (email && !emailRegex.test(email)) {
+                showError("errEmail", "Email không đúng định dạng");
+                valid = false;
+            }
+
+            // ===== PHONE (OPTIONAL) =====
+            const phoneRegex = /^\d{10}$/;
+            if (phone && !phoneRegex.test(phone)) {
+                showError("errPhone", "Số điện thoại phải đúng 10 chữ số");
+                valid = false;
+            }
+
+            if (!valid) return;
+
+            closeModal();
+            submit(guestPaymentMethod);
+        };
+
+    });
+
+
+
+    function submit(method) {
+        if (method === "SEPAY") {
+            const sepayMemberInput = document.getElementById("sepayMemberCode");
+            const sepayPromoInput  = document.getElementById("sepayPromoCode");
+            const sepayTotalInput  = document.getElementById("sepayTotalPrice");
+
+            // gán dữ liệu động
+            sepayMemberInput.value = memberCode.value.trim();
+            // sepayPromoInput.value  = appliedPromo ?? "";
+            if (appliedPromo) {
+                sepayPromoInput.value = appliedPromo;
+            }
+            sepayTotalInput.value  = finalAmount.toFixed(0); // chuyển thành string số nguyên
+
+            // submit form
+            document.getElementById("sepayForm").submit();
+            return;
+        }
+
+        fetch("/staff/booking/create", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                showtimeId: SHOWTIME_ID,
+                seatIds: SEAT_IDS,
+                membershipCode: hasMember ? memberCode.value : null,
+                customerName: cusName.value,
+                customerEmail: cusEmail.value,
+                customerPhone: cusPhone.value,
+                promoCode: appliedPromo,
+                // totalPrice: finalAmount,
+                paymentMethod: method
+            })
+        })
+            .then(r => r.json())
+            .then(d => {
+                if (!d.success) {
+                    alert(d.error);
+                    return;
+                }
+
+                // ✅ SEPAY
+                if (method == "SEPAY") {
+                    return Map.of(
+                        "success", true,
+                        "redirect", "/staff/booking/payment/" + pendingPayment.getId()
+                    );
+                }
+
+                // ✅ CASH / POINT
+                location.href = `/staff/ticket-info/${d.bookingId}`;
+            });
+
+    }
+
+    function openModal()  {
+        customerModal.classList.remove("hidden");
+    }
+
+    function closeModal() {
+        customerModal.classList.add("hidden");
+    }
+
+    function showError(id, msg) {
+        const el = document.getElementById(id);
+        el.innerText = msg;
+        el.classList.remove("hidden");
+    }
+
+    function hideError(id) {
+        const el = document.getElementById(id);
+        el.innerText = "";
+        el.classList.add("hidden");
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const userMenuButton = document.getElementById("userMenuButton");
+        const userDropdown = document.getElementById("userDropdown");
+
+        if (userMenuButton && userDropdown) {
+            userMenuButton.addEventListener("click", function (event) {
+                event.stopPropagation();
+                userDropdown.classList.toggle("hidden");
+            });
+
+            // Click outside → close
+            document.addEventListener("click", function () {
+                userDropdown.classList.add("hidden");
+            });
+
+            // Prevent closing when clicking inside dropdown
+            userDropdown.addEventListener("click", function (event) {
+                event.stopPropagation();
+            });
+        }
+    });
+
+</script>
+
+<form id="sepayForm"
+      method="post"
+      th:action="@{/staff/booking/confirm/checkout}"
+      class="hidden">
+
+    <input type="hidden" name="showtimeId" th:value="${showtime.id}">
+    <input type="hidden" name="seatIds"
+           th:value="${#strings.listJoin(seatIds, ',')}">
+    <input type="hidden" name="totalPrice" id="sepayTotalPrice" th:value="${totalPrice}">
+
+    <input type="hidden" name="membershipCode" id="sepayMemberCode">
+    <input type="hidden" name="promoCode" id="sepayPromoCode">
+    <input type="hidden" name="method" value="SEPAY">
+</form>
+
+</body>
+</html>

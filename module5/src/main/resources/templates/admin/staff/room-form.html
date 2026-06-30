@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${room.id == null ? 'Thêm phòng chiếu mới' : 'Sửa phòng chiếu ID ' + room.id}">Thêm/Sửa phòng chiếu</title>
+    <style>
+        .form-full-container { min-height: calc(100vh - 70px); padding: 40px 60px; background: linear-gradient(135deg, #0f051d 0%, #1a0b2e 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .form-card { max-width: 900px; width: 100%; background: rgba(26, 13, 46, 0.6); backdrop-filter: blur(12px); border-radius: 20px; border: 1px solid rgba(169, 38, 247, 0.3); padding: 50px 60px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6); transition: all 0.3s ease; }
+        .form-title { font-size: 2.2rem; font-weight: 700; color: #a926f7; text-align: center; margin-bottom: 40px; text-shadow: 0 0 10px rgba(169, 38, 247, 0.5); }
+        .form-label { font-weight: 600; color: #e0d4ff; font-size: 1.1rem; margin-bottom: 12px; display: block; }
+
+        .form-control, .form-select { height: 60px; padding: 0 24px; font-size: 1.1rem; background-color: rgba(43, 31, 68, 0.6) !important; border: 2px solid rgba(169, 38, 247, 0.3); border-radius: 14px; color: #fff !important; transition: all 0.3s ease; }
+        .form-control:focus, .form-select:focus { border-color: #a926f7; box-shadow: 0 0 0 5px rgba(169, 38, 247, 0.3); background-color: rgba(53, 28, 80, 0.8) !important; color: #fff; }
+
+        .form-select option { background-color: #1a0b2e; color: #fff; }
+
+        .form-check-input { width: 60px; height: 32px; border-radius: 50px; background-color: #3a2a55; border: none; cursor: pointer; }
+        .form-check-input:checked { background-color: #a926f7; border-color: #a926f7; }
+        .form-check-label { font-size: 1.1rem; color: #e0d4ff; margin-left: 15px; }
+
+        /* --- PHẦN NÚT BẤM ĐÃ CẬP NHẬT --- */
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 30px; /* Khoảng cách giữa 2 nút */
+            margin-top: 20px;
+        }
+
+        .btn-form {
+            height: 60px; /* Chiều cao cố định cho cả 2 */
+            min-width: 220px; /* Độ rộng tối thiểu bằng nhau */
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            border: none;
+        }
+
+        .btn-submit {
+            background: linear-gradient(45deg, #a926f7, #8b6bff);
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(169, 38, 247, 0.4);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(169, 38, 247, 0.6);
+            color: #fff;
+        }
+
+        .btn-cancel {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #e0d4ff;
+            border: 2px solid rgba(169, 38, 247, 0.3);
+        }
+
+        .btn-cancel:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            transform: translateY(-4px);
+        }
+
+        .field-group { margin-bottom: 30px; }
+        @media (max-width: 768px) {
+            .button-group { flex-direction: column; align-items: center; }
+            .btn-form { width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{admin/layout :: layout(content = ~{this :: content}, pageTitle = ${room.id == null ? 'Thêm phòng chiếu mới' : 'Sửa phòng chiếu'}, activeMenu = 'rooms')}">
+
+    <div th:fragment="content">
+        <div class="form-full-container">
+            <div class="form-card">
+
+                <h3 class="form-title">
+                    <i class="fas fa-door-open me-3"></i>
+                    <span th:text="${room.id == null ? 'THÊM PHÒNG CHIẾU MỚI' : 'SỬA PHÒNG CHIẾU ID ' + room.id}"></span>
+                </h3>
+
+                <form th:action="@{/admin/staff/rooms/save}" th:object="${room}" method="post">
+                    <input type="hidden" th:field="*{id}" />
+
+                    <div class="field-group">
+                        <label class="form-label">Tên phòng chiếu <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" th:field="*{name}" placeholder="Ví dụ: Phòng 1, Phòng VIP..." required />
+                        <div class="text-danger mt-2" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="form-label">Sức chứa (số ghế) <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" th:field="*{capacity}" min="1" placeholder="Ví dụ: 120" required />
+                    </div>
+
+                    <div class="field-group">
+                        <label class="form-label">Thuộc rạp chiếu phim <span class="text-danger">*</span></label>
+                        <select class="form-select" th:field="*{cinema.id}" required>
+                            <option value="">-- Chọn rạp chiếu phim --</option>
+                            <option th:each="c : ${cinemas}"
+                                    th:value="${c.id}"
+                                    th:text="${c.name}"
+                                    th:selected="${room.cinema != null && room.cinema.id == c.id}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="field-group mb-5">
+                        <label class="form-label">Trạng thái hoạt động</label>
+                        <div class="form-check form-switch d-flex align-items-center" style="background: rgba(169,38,247,0.1); padding: 15px 20px; border-radius: 12px;">
+                            <input class="form-check-input" type="checkbox" id="activeSwitch"
+                                   th:checked="${room.active != null ? room.active : true}" />
+                            <label class="form-check-label" for="activeSwitch">
+                                <span id="statusText" th:text="${room.active != null && room.active ? 'Hoạt động' : 'Không hoạt động'}">Hoạt động</span>
+                            </label>
+                            <input type="hidden" name="active" id="activeHidden" th:value="${room.active != null ? room.active : true}" />
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn-form btn-submit">
+                            <i class="fas fa-save me-2"></i>
+                            <span th:text="${room.id == null ? 'Thêm mới' : 'Cập nhật'}">Lưu</span>
+                        </button>
+                        <a th:href="@{/admin/staff/rooms}" class="btn-form btn-cancel">
+                            <i class="fas fa-arrow-left me-2"></i> Hủy bỏ
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const switchInput = document.getElementById('activeSwitch');
+                const hiddenInput = document.getElementById('activeHidden');
+                const statusText = document.getElementById('statusText');
+
+                if (switchInput && hiddenInput) {
+                    switchInput.addEventListener('change', function () {
+                        const isChecked = this.checked;
+                        hiddenInput.value = isChecked;
+                        statusText.innerText = isChecked ? 'Hoạt động' : 'Không hoạt động';
+                    });
+                }
+            });
+        </script>
+    </div>
+</div>
+
+</body>
+</html>

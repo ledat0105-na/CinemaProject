@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="confirmModal">
+    <div id="confirmModal" class="fixed inset-0 z-[80] hidden items-center justify-center">
+        <div class="absolute inset-0 bg-black/60"></div>
+
+        <div class="relative w-[92%] max-w-md rounded-xl border border-white/10 bg-[#1c1022] p-6 shadow-xl">
+            <div class="flex items-start gap-3">
+                <span class="material-symbols-outlined text-primary">help</span>
+                <div>
+                    <div class="text-lg font-bold text-gray-100">Xác nhận cập nhật</div>
+                    <div class="text-sm text-gray-400 mt-1">
+                        Bạn có chắc chắn muốn lưu thay đổi thông tin cá nhân không?
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end gap-2">
+                <button type="button" id="confirmNoBtn"
+                        class="px-4 py-2 text-sm rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 font-semibold">
+                    Hủy
+                </button>
+                <button type="button" id="confirmYesBtn"
+                        class="px-4 py-2 text-sm rounded-lg bg-primary hover:bg-primary/90 font-semibold">
+                    Đồng ý
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

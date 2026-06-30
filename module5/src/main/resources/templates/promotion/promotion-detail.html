@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${promotion.name} + ' - CinemaGo'">Chi tiết khuyến mãi - CinemaGo</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;900&display=swap"
+          rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,0"
+          rel="stylesheet"/>
+    <link th:href="@{/css/promotion.css}" rel="stylesheet"/>
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#a413ec",
+                        "background-light": "#f7f6f8",
+                        "background-dark": "#1c1022",
+                    },
+                    fontFamily: {
+                        "display": ["Be Vietnam Pro", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-gray-800 dark:text-gray-200">
+<div class="relative w-full min-h-screen">
+
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="w-full">
+        <div class="px-4 sm:px-8 md:px-16 lg:px-24 xl:px-40 w-full max-w-screen-2xl mx-auto py-10">
+
+            <a href="/promotions"
+               class="inline-flex items-center gap-2 text-white/60 hover:text-white mb-6 transition-colors">
+                <span class="material-symbols-outlined text-sm">arrow_back</span>
+                <span class="text-sm">Quay lại danh sách khuyến mãi</span>
+            </a>
+
+            <div th:if="${promotion}" class="bg-[#2b1933] rounded-xl shadow-[0_0_16px_rgba(0,0,0,0.3)] overflow-hidden">
+
+                <!-- Header với banner -->
+                <div class="relative h-64 bg-gradient-to-br from-primary/30 via-primary/20 to-primary/10 flex items-center justify-center overflow-hidden">
+                    <!-- Hiển thị ảnh nếu có -->
+                    <img th:if="${promotion.imageUrl != null and !promotion.imageUrl.isEmpty()}"
+                         th:src="${promotion.imageUrl}"
+                         alt="Khuyến mãi"
+                         class="w-full h-full object-cover"/>
+                    <!-- Overlay gradient -->
+                    <div class="absolute inset-0 bg-gradient-to-br from-primary/30 via-primary/20 to-primary/10"></div>
+                    <div class="relative z-10 text-center">
+                        <!-- Icon chỉ hiển thị nếu không có ảnh -->
+                        <span th:if="${promotion.imageUrl == null or promotion.imageUrl.isEmpty()}"
+                              class="material-symbols-outlined text-primary text-8xl mb-4">local_offer</span>
+                        <div class="bg-primary text-white text-2xl font-black px-6 py-2 rounded-full inline-block shadow-lg">
+                            <span th:text="${promotion.discountDisplay}">Khuyến mãi</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nội dung chi tiết -->
+                <div class="p-8 md:p-12">
+                    <div class="mb-6">
+                        <h1 class="text-white text-3xl md:text-4xl font-black tracking-tighter leading-tight mb-4"
+                            th:text="${promotion.name}">Tên khuyến mãi</h1>
+
+                        <div th:if="${promotion.isCurrentlyActive}"
+                             class="inline-flex items-center gap-2 bg-green-500/20 text-green-400 px-4 py-2 rounded-full text-sm font-medium mb-4">
+                            <span class="material-symbols-outlined text-sm">check_circle</span>
+                            <span th:text="${promotion.statusText}">Đang diễn ra</span>
+                        </div>
+                        <div th:if="${!promotion.isCurrentlyActive}"
+                             class="inline-flex items-center gap-2 bg-red-500/20 text-red-400 px-4 py-2 rounded-full text-sm font-medium mb-4">
+                            <span class="material-symbols-outlined text-sm">cancel</span>
+                            <span th:text="${promotion.statusText}">Đã kết thúc</span>
+                        </div>
+                    </div>
+
+                    <div th:if="${promotion.description}" class="mb-8">
+                        <h2 class="text-white text-xl font-bold mb-3">Mô tả</h2>
+                        <p class="text-white/80 text-base leading-relaxed" th:text="${promotion.description}">Mô tả chi
+                            tiết về khuyến mãi</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div class="bg-[#3c2348] rounded-lg p-6">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="material-symbols-outlined text-primary">calendar_today</span>
+                                <h3 class="text-white text-lg font-bold">Thời gian áp dụng</h3>
+                            </div>
+                            <div class="text-white/80 text-sm space-y-1 ml-9">
+                                <p><span class="font-medium">Bắt đầu:</span> <span
+                                        th:text="${promotion.startDateDisplay}">01/01/2024 00:00</span></p>
+                                <p><span class="font-medium">Kết thúc:</span> <span
+                                        th:text="${promotion.endDateDisplay}">31/01/2024 23:59</span></p>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#3c2348] rounded-lg p-6">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="material-symbols-outlined text-primary">confirmation_number</span>
+                                <h3 class="text-white text-lg font-bold">Số lượng</h3>
+                            </div>
+                            <p class="text-white/80 text-sm ml-9 mb-2"
+                               th:text="'Tổng số lượng: ' + ${promotion.totalQuantity} + ' mã khuyến mãi'">Tổng số
+                                lượng: 100 mã khuyến mãi</p>
+                            <div class="ml-9">
+                                <span th:if="${promotion.isOutOfStock}"
+                                      class="inline-flex items-center gap-1 bg-red-500/20 text-red-400 px-3 py-1 rounded-full text-xs font-medium">
+                                    <span class="material-symbols-outlined text-sm">cancel</span>
+                                    <span th:text="${promotion.codeStatusText} + ' (0 mã còn lại)'">Hết mã (0 mã còn lại)</span>
+                                </span>
+                                <span th:if="${!promotion.isOutOfStock}"
+                                      class="inline-flex items-center gap-1 bg-green-500/20 text-green-400 px-3 py-1 rounded-full text-xs font-medium">
+                                    <span class="material-symbols-outlined text-sm">check_circle</span>
+                                    <span th:text="${promotion.codeStatusText} + ' (' + ${promotion.availableCodesCount} + ' mã còn lại)'">Còn mã (X mã còn lại)</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${promotion.discountPercentage != null or promotion.discountAmount != null}"
+                         class="bg-[#3c2348] rounded-lg p-6 mb-8">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="material-symbols-outlined text-primary">percent</span>
+                            <h3 class="text-white text-lg font-bold">Mức giảm giá</h3>
+                        </div>
+                        <p class="text-white/80 text-sm ml-9">
+                            <span th:text="'Giảm ' + ${promotion.discountDisplay}">Giảm 20%</span>
+                        </p>
+                    </div>
+
+                    <div th:if="${success}"
+                         class="mb-4 p-4 bg-green-500/20 border border-green-500/50 rounded-lg text-green-200 text-sm flex items-center gap-2">
+                        <span class="material-symbols-outlined text-sm">check_circle</span>
+                        <span th:text="${success}">Thành công</span>
+                    </div>
+                    <div th:if="${error}"
+                         class="mb-4 p-4 bg-red-500/20 border border-red-500/50 rounded-lg text-red-200 text-sm flex items-center gap-2">
+                        <span class="material-symbols-outlined text-sm">error</span>
+                        <span th:text="${error}">Lỗi</span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <div th:if="${promotion.isCurrentlyActive and !promotion.isOutOfStock}" class="flex-1">
+                            <form th:if="${isAuthenticated and !hasClaimed}"
+                                  th:action="@{/promotions/{id}/claim(id=${promotion.id})}"
+                                  method="post">
+                                <button type="submit"
+                                        class="w-full flex items-center justify-center gap-2 rounded-lg h-12 px-6 bg-primary text-white text-base font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors">
+                                    <span class="material-symbols-outlined text-sm">card_giftcard</span>
+                                    <span>Nhận mã</span>
+                                </button>
+                            </form>
+
+                            <a th:if="${isAuthenticated and hasClaimed}"
+                               href="/my-promotions"
+                               class="flex items-center justify-center gap-2 rounded-lg h-12 px-6 bg-green-500 text-white text-base font-bold leading-normal tracking-[0.015em] hover:bg-green-600 transition-colors">
+                                <span class="material-symbols-outlined text-sm">check_circle</span>
+                                <span>Đã nhận - Xem mã của tôi</span>
+                            </a>
+
+                            <a th:if="${!isAuthenticated}"
+                               th:href="@{'/login?redirect=/promotions/' + ${promotion.id}}"
+                               class="flex items-center justify-center gap-2 rounded-lg h-12 px-6 bg-primary text-white text-base font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors">
+                                <span class="material-symbols-outlined text-sm">login</span>
+                                <span>Đăng nhập để nhận mã</span>
+                            </a>
+                        </div>
+
+                        <div th:if="${promotion.isOutOfStock or !promotion.isCurrentlyActive}" class="flex-1">
+                            <button disabled
+                                    class="w-full flex items-center justify-center gap-2 rounded-lg h-12 px-6 bg-gray-500/50 text-gray-400 text-base font-bold leading-normal tracking-[0.015em] cursor-not-allowed">
+                                <span class="material-symbols-outlined text-sm"
+                                      th:if="${promotion.isOutOfStock}">cancel</span>
+                                <span class="material-symbols-outlined text-sm" th:if="${!promotion.isCurrentlyActive}">event_busy</span>
+                                <span th:if="${promotion.isOutOfStock}">Đã hết mã</span>
+                                <span th:if="${!promotion.isCurrentlyActive}">Đã kết thúc</span>
+                            </button>
+                        </div>
+
+                        <a href="/promotions"
+                           class="flex-1 flex items-center justify-center gap-2 rounded-lg h-12 px-6 bg-[#3c2348] text-white text-base font-bold leading-normal tracking-[0.015em] hover:bg-[#3c2348]/80 transition-colors">
+                            <span>Xem tất cả khuyến mãi</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${promotion == null}" class="text-center py-20">
+                <span class="material-symbols-outlined text-white/40 text-6xl mb-4">error</span>
+                <p class="text-white/60 text-lg mb-4">Không tìm thấy khuyến mãi</p>
+                <a href="/promotions"
+                   class="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors">
+                    <span>Quay lại danh sách khuyến mãi</span>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-[#140b18] border-t border-white/10 mt-20">
+        <div class="max-w-screen-2xl mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-40 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="md:col-span-1">
+                    <div class="flex items-center gap-4 text-white">
+                        <div class="size-6 text-primary">
+                            <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M4 4H17.3334V17.3334H30.6666V30.6666H44V44H4V4Z" fill="currentColor"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-white text-xl font-bold leading-tight tracking-[-0.015em]">CinemaGo</h2>
+                    </div>
+                    <p class="mt-4 text-sm text-white/60">Trang web đặt vé xem phim hàng đầu Việt Nam.</p>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Phim</h3>
+                    <ul class="mt-4 space-y-2">
+                        <li><a class="text-sm text-white/60 hover:text-white" href="/home">Phim đang chiếu</a></li>
+                        <li><a class="text-sm text-white/60 hover:text-white" href="/home">Phim sắp chiếu</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Hỗ trợ</h3>
+                    <ul class="mt-4 space-y-2">
+                        <li><a class="text-sm text-white/60 hover:text-white" href="#">Về chúng tôi</a></li>
+                        <li><a class="text-sm text-white/60 hover:text-white" href="#">Câu hỏi thường gặp</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Liên hệ</h3>
+                    <ul class="mt-4 space-y-2 text-sm text-white/60">
+                        <li>Email: support@cinemago.vn</li>
+                        <li>Hotline: 1900 1234</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-12 border-t border-white/10 pt-8 text-center text-sm text-white/50">
+                © 2024 CinemaGo. All rights reserved.
+            </div>
+        </div>
+    </footer>
+</div>
+
+<script>
+    function toggleUserDropdown(event) {
+        event.stopPropagation();
+        var userDropdown = document.getElementById('userDropdown');
+        if (userDropdown) {
+            userDropdown.classList.toggle('hidden');
+        }
+    }
+
+    function closeUserDropdown(event) {
+        var userMenuButton = document.getElementById('userMenuButton');
+        var userDropdown = document.getElementById('userDropdown');
+
+        if (!userMenuButton || !userDropdown) return;
+
+        if (!userMenuButton.contains(event.target) &&
+            !userDropdown.contains(event.target)) {
+            userDropdown.classList.add('hidden');
+        }
+    }
+
+    function initUserDropdown() {
+        var userMenuButton = document.getElementById('userMenuButton');
+        var userDropdown = document.getElementById('userDropdown');
+
+        if (!userMenuButton || !userDropdown) return;
+
+        userMenuButton.addEventListener('click', toggleUserDropdown);
+        document.addEventListener('click', closeUserDropdown);
+    }
+
+    initUserDropdown();
+</script>
+</body>
+</html>
+

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Khuyến mãi - CinemaGo</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;900&display=swap"
+          rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,0"
+          rel="stylesheet"/>
+    <link th:href="@{/css/promotion.css}" rel="stylesheet"/>
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#a413ec",
+                        "background-light": "#f7f6f8",
+                        "background-dark": "#1c1022",
+                    },
+                    fontFamily: {
+                        "display": ["Be Vietnam Pro", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-gray-800 dark:text-gray-200">
+<div class="relative w-full min-h-screen">
+
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="w-full">
+        <div class="px-4 sm:px-8 md:px-16 lg:px-24 xl:px-40 w-full max-w-screen-2xl mx-auto py-10">
+
+            <div class="mb-8">
+                <h1 class="text-white text-3xl md:text-4xl font-black tracking-tighter leading-tight mb-2">Khuyến
+                    mãi</h1>
+                <p class="text-white/60 text-base">Khám phá các chương trình khuyến mãi hấp dẫn dành cho bạn</p>
+            </div>
+
+            <div class="mb-6 flex gap-4 border-b border-white/10">
+                <a th:href="@{/promotions(filter='all')}"
+                   th:class="${filter == 'all'} ? 'border-b-2 border-primary text-primary pb-3 px-1 font-medium' : 'text-white/60 hover:text-white pb-3 px-1 transition-colors'"
+                   class="text-sm">
+                    Tất cả
+                </a>
+                <a th:href="@{/promotions(filter='upcoming')}"
+                   th:class="${filter == 'upcoming'} ? 'border-b-2 border-primary text-primary pb-3 px-1 font-medium' : 'text-white/60 hover:text-white pb-3 px-1 transition-colors'"
+                   class="text-sm">
+                    Sắp diễn ra
+                </a>
+                <a th:href="@{/promotions(filter='active')}"
+                   th:class="${filter == 'active' or filter == null} ? 'border-b-2 border-primary text-primary pb-3 px-1 font-medium' : 'text-white/60 hover:text-white pb-3 px-1 transition-colors'"
+                   class="text-sm">
+                    Đang diễn ra
+                </a>
+                <a th:href="@{/promotions(filter='expired')}"
+                   th:class="${filter == 'expired'} ? 'border-b-2 border-primary text-primary pb-3 px-1 font-medium' : 'text-white/60 hover:text-white pb-3 px-1 transition-colors'"
+                   class="text-sm">
+                    Đã kết thúc
+                </a>
+            </div>
+
+            <div th:if="${success}"
+                 class="mb-4 p-4 bg-green-500/20 border border-green-500/50 rounded-lg text-green-200 text-sm flex items-center gap-2">
+                <span class="material-symbols-outlined text-sm">check_circle</span>
+                <span th:text="${success}">Thành công</span>
+            </div>
+            <div th:if="${error}"
+                 class="mb-4 p-4 bg-red-500/20 border border-red-500/50 rounded-lg text-red-200 text-sm flex items-center gap-2">
+                <span class="material-symbols-outlined text-sm">error</span>
+                <span th:text="${error}">Lỗi</span>
+            </div>
+
+            <div th:if="${promotions == null or promotions.isEmpty()}" class="text-center py-20">
+                <span class="material-symbols-outlined text-white/40 text-6xl mb-4">local_offer</span>
+                <p class="text-white/60 text-lg">Hiện tại không có khuyến mãi nào</p>
+            </div>
+
+            <div th:if="${promotions != null and !promotions.isEmpty()}"
+                 class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div th:each="promotion : ${promotions}"
+                     class="flex flex-col gap-4 rounded-xl bg-[#2b1933] shadow-[0_0_8px_rgba(0,0,0,0.3)] overflow-hidden transform hover:-translate-y-2 transition-all duration-300">
+
+                    <div class="relative h-48 bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center overflow-hidden">
+                        <img th:if="${promotion.imageUrl != null and !promotion.imageUrl.isEmpty()}"
+                             th:src="${promotion.imageUrl}"
+                             alt="Khuyến mãi"
+                             class="w-full h-full object-cover"/>
+                        <div th:if="${promotion.imageUrl == null or promotion.imageUrl.isEmpty()}"
+                             class="flex items-center justify-center w-full h-full">
+                            <span class="material-symbols-outlined text-primary text-6xl">local_offer</span>
+                        </div>
+                        <div class="absolute top-4 right-4 bg-primary text-white text-xs font-bold px-3 py-1 rounded-full z-10">
+                            <span th:text="${promotion.discountDisplay}">Giảm giá</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col flex-1 justify-between p-6 gap-4">
+                        <div>
+                            <a th:href="@{/promotions/{id}(id=${promotion.id})}" class="block">
+                                <h3 class="text-white text-xl font-bold leading-tight mb-2 hover:text-primary transition-colors cursor-pointer"
+                                    th:text="${promotion.name}">Tên khuyến mãi</h3>
+                            </a>
+                        </div>
+
+                        <div class="flex flex-col gap-2 pt-4 border-t border-white/10">
+                            <div class="flex items-center gap-2 text-white/60 text-xs">
+                                <span class="material-symbols-outlined text-sm">calendar_today</span>
+                                <span>
+                                    <span th:if="${promotion.startDate != null}" th:text="${#temporals.format(promotion.startDate, 'HH:mm dd/MM/yyyy')}">00:00 01/01/2025</span>
+                                    <span th:if="${promotion.startDate != null and promotion.endDate != null}"> - </span>
+                                    <span th:if="${promotion.endDate != null}" th:text="${#temporals.format(promotion.endDate, 'HH:mm dd/MM/yyyy')}">23:59 31/12/2025</span>
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-2 text-white/60 text-xs">
+                                <span class="material-symbols-outlined text-sm">confirmation_number</span>
+                                <span th:text="'Tổng số lượng: ' + ${promotion.totalQuantity}">Tổng số lượng</span>
+                            </div>
+                            <div class="flex items-start gap-2 text-white/60 text-xs mt-1">
+                                <span class="material-symbols-outlined text-sm mt-0.5">description</span>
+                                <span class="text-[#b792c9] text-sm leading-relaxed line-clamp-2"
+                                      th:text="${promotion.description}">Mô tả khuyến mãi</span>
+                            </div>
+                            <div th:if="${filter == 'all'}" class="flex items-center gap-2 text-xs mt-1">
+                                <span th:if="${promotion.campaignStatus == 'UPCOMING'}"
+                                      class="inline-flex items-center gap-1 bg-blue-500/20 text-blue-400 px-2 py-1 rounded-full">
+                                    <span class="material-symbols-outlined text-sm">schedule</span>
+                                    <span>Sắp diễn ra</span>
+                                </span>
+                                <span th:if="${promotion.campaignStatus == 'ONGOING' and promotion.isOutOfStock}"
+                                      class="inline-flex items-center gap-1 bg-red-500/20 text-red-400 px-2 py-1 rounded-full">
+                                    <span class="material-symbols-outlined text-sm">cancel</span>
+                                    <span th:text="${promotion.codeStatusText} + ' (0 mã)'">Hết mã (0 mã)</span>
+                                </span>
+                                <span th:if="${promotion.campaignStatus == 'ONGOING' and !promotion.isOutOfStock}"
+                                      class="inline-flex items-center gap-1 bg-green-500/20 text-green-400 px-2 py-1 rounded-full">
+                                    <span class="material-symbols-outlined text-sm">check_circle</span>
+                                    <span th:text="${promotion.codeStatusText} + ' (' + ${promotion.availableCodesCount} + ' mã)'">Còn mã (X mã)</span>
+                                </span>
+                                <span th:if="${promotion.campaignStatus == 'ENDED'}"
+                                      class="inline-flex items-center gap-1 bg-gray-500/20 text-gray-400 px-2 py-1 rounded-full">
+                                    <span class="material-symbols-outlined text-sm">event_busy</span>
+                                    <span>Đã kết thúc</span>
+                                </span>
+                            </div>
+                            <div th:if="${filter == 'active'}" class="flex items-center gap-2 text-xs mt-1">
+                                <span th:if="${promotion.isOutOfStock}"
+                                      class="inline-flex items-center gap-1 bg-red-500/20 text-red-400 px-2 py-1 rounded-full">
+                                    <span class="material-symbols-outlined text-sm">cancel</span>
+                                    <span th:text="${promotion.codeStatusText} + ' (0 mã)'">Hết mã (0 mã)</span>
+                                </span>
+                                <span th:if="${!promotion.isOutOfStock}"
+                                      class="inline-flex items-center gap-1 bg-green-500/20 text-green-400 px-2 py-1 rounded-full">
+                                    <span class="material-symbols-outlined text-sm">check_circle</span>
+                                    <span th:text="${promotion.codeStatusText} + ' (' + ${promotion.availableCodesCount} + ' mã)'">Còn mã (X mã)</span>
+                                </span>
+                            </div>
+                            <div th:if="${filter == 'upcoming'}" class="flex items-center gap-2 text-xs mt-1">
+                                <span class="inline-flex items-center gap-1 bg-blue-500/20 text-blue-400 px-2 py-1 rounded-full">
+                                    <span class="material-symbols-outlined text-sm">schedule</span>
+                                    <span>Sắp diễn ra</span>
+                                </span>
+                            </div>
+                            <div th:if="${filter == 'expired'}" class="flex items-center gap-2 text-xs mt-1">
+                                <span class="inline-flex items-center gap-1 bg-gray-500/20 text-gray-400 px-2 py-1 rounded-full">
+                                    <span class="material-symbols-outlined text-sm">event_busy</span>
+                                    <span>Đã kết thúc</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 flex flex-col gap-2">
+                            <form th:if="${(filter == 'active' or (filter == 'all' and promotion.campaignStatus == 'ONGOING')) and !promotion.isOutOfStock and isAuthenticated and (claimedMap == null or !claimedMap.get(promotion.id))}"
+                                  th:action="@{/promotions/{id}/claim(id=${promotion.id})}"
+                                  method="post">
+                                <input type="hidden" th:name="filter" th:value="${filter}"/>
+                                <button type="submit"
+                                        class="w-full flex items-center justify-center gap-2 rounded-lg h-10 px-4 bg-primary text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors">
+                                    <span class="material-symbols-outlined text-sm">card_giftcard</span>
+                                    <span>Nhận mã</span>
+                                </button>
+                            </form>
+
+                            <a th:if="${(filter == 'active' or (filter == 'all' and promotion.campaignStatus == 'ONGOING')) and !promotion.isOutOfStock and isAuthenticated and claimedMap != null and claimedMap.get(promotion.id)}"
+                               href="/my-promotions"
+                               class="flex items-center justify-center gap-2 rounded-lg h-10 px-4 bg-green-500 text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-green-600 transition-colors">
+                                <span class="material-symbols-outlined text-sm">check_circle</span>
+                                <span>Đã nhận mã</span>
+                            </a>
+
+                            <a th:if="${(filter == 'active' or (filter == 'all' and promotion.campaignStatus == 'ONGOING')) and !promotion.isOutOfStock and !isAuthenticated}"
+                               th:href="@{'/login?redirect=/promotions/' + ${promotion.id}}"
+                               class="flex items-center justify-center gap-2 rounded-lg h-10 px-4 bg-primary text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors">
+                                <span class="material-symbols-outlined text-sm">login</span>
+                                <span>Đăng nhập để nhận mã</span>
+                            </a>
+
+                            <a th:href="@{/promotions/{id}(id=${promotion.id})}"
+                               class="flex items-center justify-center gap-2 rounded-lg h-10 px-4 bg-[#3c2348] text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-[#3c2348]/80 transition-colors">
+                                <span class="material-symbols-outlined text-sm">visibility</span>
+                                <span>Xem chi tiết</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-[#140b18] border-t border-white/10 mt-20">
+        <div class="max-w-screen-2xl mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-40 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="md:col-span-1">
+                    <div class="flex items-center gap-4 text-white">
+                        <div class="size-6 text-primary">
+                            <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M4 4H17.3334V17.3334H30.6666V30.6666H44V44H4V4Z" fill="currentColor"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-white text-xl font-bold leading-tight tracking-[-0.015em]">CinemaGo</h2>
+                    </div>
+                    <p class="mt-4 text-sm text-white/60">Trang web đặt vé xem phim hàng đầu Việt Nam.</p>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Phim</h3>
+                    <ul class="mt-4 space-y-2">
+                        <li><a class="text-sm text-white/60 hover:text-white" href="/home">Phim đang chiếu</a></li>
+                        <li><a class="text-sm text-white/60 hover:text-white" href="/home">Phim sắp chiếu</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Hỗ trợ</h3>
+                    <ul class="mt-4 space-y-2">
+                        <li><a class="text-sm text-white/60 hover:text-white" href="#">Về chúng tôi</a></li>
+                        <li><a class="text-sm text-white/60 hover:text-white" href="#">Câu hỏi thường gặp</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Liên hệ</h3>
+                    <ul class="mt-4 space-y-2 text-sm text-white/60">
+                        <li>Email: support@cinemago.vn</li>
+                        <li>Hotline: 1900 1234</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-12 border-t border-white/10 pt-8 text-center text-sm text-white/50">
+                © 2024 CinemaGo. All rights reserved.
+            </div>
+        </div>
+    </footer>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const userMenuButton = document.getElementById('userMenuButton');
+        const userDropdown = document.getElementById('userDropdown');
+
+        if (userMenuButton && userDropdown) {
+            userMenuButton.addEventListener('click', function (e) {
+                e.stopPropagation();
+                userDropdown.classList.toggle('hidden');
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!userMenuButton.contains(e.target) && !userDropdown.contains(e.target)) {
+                    userDropdown.classList.add('hidden');
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>
+

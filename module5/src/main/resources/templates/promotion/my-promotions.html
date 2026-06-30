@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Mã khuyến mãi của tôi - CinemaGo</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;900&display=swap"
+          rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,0"
+          rel="stylesheet"/>
+    <link th:href="@{/css/promotion.css}" rel="stylesheet"/>
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#a413ec",
+                        "background-light": "#f7f6f8",
+                        "background-dark": "#1c1022",
+                    },
+                    fontFamily: {
+                        "display": ["Be Vietnam Pro", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-gray-800 dark:text-gray-200">
+<div class="relative w-full min-h-screen">
+
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="w-full">
+        <div class="px-4 sm:px-8 md:px-16 lg:px-24 xl:px-40 w-full max-w-screen-2xl mx-auto py-10">
+
+            <div class="mb-8">
+                <h1 class="text-white text-3xl md:text-4xl font-black tracking-tighter leading-tight mb-2">Mã khuyến mãi
+                    của tôi</h1>
+                <p class="text-white/60 text-base">Quản lý các mã khuyến mãi bạn đã lấy</p>
+            </div>
+
+            <!-- Bộ lọc -->
+            <div class="mb-6 flex flex-wrap gap-2 border-b border-white/10 pb-4">
+                <a th:href="@{/my-promotions(filter='all', page=0)}"
+                   class="px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                   th:classappend="${filter == 'all'} ? 'bg-primary text-white' : 'bg-[#2b1933] text-white/70 hover:bg-[#3c2348]'">
+                    Tất cả
+                </a>
+                <a th:href="@{/my-promotions(filter='expiring', page=0)}"
+                   class="px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                   th:classappend="${filter == 'expiring'} ? 'bg-primary text-white' : 'bg-[#2b1933] text-white/70 hover:bg-[#3c2348]'">
+                    Sắp hết hạn
+                </a>
+                <a th:href="@{/my-promotions(filter='unused', page=0)}"
+                   class="px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                   th:classappend="${filter == 'unused'} ? 'bg-primary text-white' : 'bg-[#2b1933] text-white/70 hover:bg-[#3c2348]'">
+                    Chưa sử dụng
+                </a>
+                <a th:href="@{/my-promotions(filter='used', page=0)}"
+                   class="px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                   th:classappend="${filter == 'used'} ? 'bg-primary text-white' : 'bg-[#2b1933] text-white/70 hover:bg-[#3c2348]'">
+                    Đã sử dụng
+                </a>
+                <a th:href="@{/my-promotions(filter='expired', page=0)}"
+                   class="px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                   th:classappend="${filter == 'expired'} ? 'bg-primary text-white' : 'bg-[#2b1933] text-white/70 hover:bg-[#3c2348]'">
+                    Đã hết hạn
+                </a>
+            </div>
+
+            <!-- Danh sách mã -->
+            <div th:if="${codes == null or codes.isEmpty()}" class="text-center py-20">
+                <span class="material-symbols-outlined text-white/40 text-6xl mb-4">confirmation_number</span>
+                <p class="text-white/60 text-lg mb-4">Bạn chưa có mã khuyến mãi nào</p>
+                <a href="/promotions"
+                   class="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors">
+                    <span>Xem khuyến mãi</span>
+                </a>
+            </div>
+
+            <div th:if="${codes != null and !codes.isEmpty()}"
+                 class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div th:each="code : ${codes}"
+                     class="bg-[#2b1933] rounded-xl p-6 border-2"
+                     th:classappend="${code.isUsed} ? 'border-orange-500/30' : 'border-primary/30'">
+
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex-1">
+                            <h3 class="text-white text-lg font-bold mb-1" th:text="${code.campaignName}">Tên khuyến
+                                mãi</h3>
+                            <p class="text-[#b792c9] text-sm" 
+                               th:if="${code.discountDisplay != null and code.discountDisplay != 'Khuyến mãi'}"
+                               th:text="'Giảm ' + ${code.discountDisplay}">Giảm 20%</p>
+                            <p class="text-[#b792c9] text-sm" 
+                               th:if="${code.discountDisplay == null or code.discountDisplay == 'Khuyến mãi'}"
+                               th:text="'Khuyến mãi'">Khuyến mãi</p>
+                        </div>
+                        <div th:if="${code.isUsed}"
+                             class="bg-orange-500/20 text-orange-400 px-3 py-1 rounded-full text-xs font-medium">
+                            Đã dùng
+                        </div>
+                        <div th:if="${code.isExpired and !code.isUsed}"
+                             class="bg-red-500/20 text-red-400 px-3 py-1 rounded-full text-xs font-medium">
+                            Đã hết hạn
+                        </div>
+                        <div th:if="${code.isExpiringSoon and !code.isUsed and !code.isExpired}"
+                             class="bg-yellow-500/20 text-yellow-400 px-3 py-1 rounded-full text-xs font-medium">
+                            Sắp hết hạn
+                        </div>
+                        <div th:if="${!code.isUsed and !code.isExpired and !code.isExpiringSoon}"
+                             class="bg-green-500/20 text-green-400 px-3 py-1 rounded-full text-xs font-medium">
+                            Chưa dùng
+                        </div>
+                    </div>
+
+                    <div class="bg-[#3c2348] rounded-lg p-4 mb-4">
+                        <p class="text-white/60 text-xs mb-1">Mã khuyến mãi</p>
+                        <p class="text-white text-xl font-bold font-mono" th:text="${code.codeValue}">UD12345KM</p>
+                    </div>
+
+                    <div class="flex flex-col gap-2 text-white/60 text-xs">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm">schedule</span>
+                            <span th:text="'Lấy lúc: ' + ${code.claimedAt}">Lấy lúc: 01/01/2024 10:00</span>
+                        </div>
+                        <div th:if="${code.endDate != null}" class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm">event</span>
+                            <span th:text="'Hết hạn: ' + ${#temporals.format(code.endDate, 'dd/MM/yyyy HH:mm')}">Hết hạn: 31/12/2024 23:59</span>
+                        </div>
+                    </div>
+
+                    <button th:if="${!code.isUsed and !code.isExpired}"
+                            class="mt-4 w-full flex items-center justify-center gap-2 rounded-lg h-10 px-4 bg-primary text-white text-sm font-bold hover:bg-primary/90 transition-colors"
+                            th:attr="data-code=${code.codeValue}"
+                            onclick="copyToClipboard(this.getAttribute('data-code'))">
+                        <span class="material-symbols-outlined text-sm">content_copy</span>
+                        <span>Sao chép mã</span>
+                    </button>
+                    <div th:if="${code.isExpired and !code.isUsed}"
+                         class="mt-4 w-full flex items-center justify-center gap-2 rounded-lg h-10 px-4 bg-gray-500/50 text-gray-400 text-sm font-bold cursor-not-allowed">
+                        <span class="material-symbols-outlined text-sm">block</span>
+                        <span>Đã hết hạn</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phân trang -->
+            <div th:if="${totalPages > 1}" class="mt-8 flex items-center justify-center gap-2">
+                <a th:if="${currentPage > 0}"
+                   th:href="@{/my-promotions(filter=${filter}, page=${currentPage - 1})}"
+                   class="px-4 py-2 rounded-lg bg-[#2b1933] text-white hover:bg-[#3c2348] transition-colors">
+                    <span class="material-symbols-outlined text-sm">chevron_left</span>
+                </a>
+
+                <div class="flex items-center gap-1">
+                    <a th:each="pageNum : ${pageNumbers}"
+                       th:href="@{/my-promotions(filter=${filter}, page=${pageNum})}"
+                       class="px-3 py-2 rounded-lg text-sm font-medium transition-colors min-w-[40px] text-center"
+                       th:classappend="${pageNum == currentPage} ? 'bg-primary text-white' : 'bg-[#2b1933] text-white/70 hover:bg-[#3c2348]'"
+                       th:text="${pageNum + 1}">1</a>
+                </div>
+
+                <a th:if="${currentPage < totalPages - 1}"
+                   th:href="@{/my-promotions(filter=${filter}, page=${currentPage + 1})}"
+                   class="px-4 py-2 rounded-lg bg-[#2b1933] text-white hover:bg-[#3c2348] transition-colors">
+                    <span class="material-symbols-outlined text-sm">chevron_right</span>
+                </a>
+            </div>
+
+            <div th:if="${totalPages > 1}" class="mt-4 text-center text-white/60 text-sm">
+                Hiển thị <span th:text="${currentPage * pageSize + 1}">1</span> -
+                <span th:text="${currentPage * pageSize + codes.size()}">6</span>
+                trong tổng số <span th:text="${totalItems}">0</span> mã
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-[#140b18] border-t border-white/10 mt-20">
+        <div class="max-w-screen-2xl mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-40 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="md:col-span-1">
+                    <div class="flex items-center gap-4 text-white">
+                        <div class="size-6 text-primary">
+                            <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M4 4H17.3334V17.3334H30.6666V30.6666H44V44H4V4Z" fill="currentColor"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-white text-xl font-bold leading-tight tracking-[-0.015em]">CinemaGo</h2>
+                    </div>
+                    <p class="mt-4 text-sm text-white/60">Trang web đặt vé xem phim hàng đầu Việt Nam.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<!-- Modal thông báo sao chép mã -->
+<div id="copyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div class="bg-[#2D1445] rounded-xl p-6 max-w-md w-full mx-4 border border-primary/30 shadow-2xl transform transition-all">
+        <div class="flex items-center justify-center mb-4">
+            <div class="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center">
+                <span class="material-symbols-outlined text-green-400 text-3xl">check_circle</span>
+            </div>
+        </div>
+        <h3 class="text-white text-xl font-bold text-center mb-2">Đã sao chép mã</h3>
+        <p class="text-white/80 text-center mb-2 font-mono text-lg font-semibold" id="copiedCode"></p>
+        <p class="text-white/60 text-sm text-center mb-6">Mã đã được sao chép vào clipboard</p>
+        <button onclick="closeCopyModal()" class="w-full bg-primary text-white py-3 rounded-lg font-bold hover:bg-primary/90 transition-colors">
+            Đóng
+        </button>
+    </div>
+</div>
+
+<script>
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text)
+            .then(function () {
+                showCopyModal(text);
+            })
+            .catch(function (err) {
+                console.error('Lỗi sao chép:', err);
+            });
+    }
+
+    function showCopyModal(code) {
+        const modal = document.getElementById('copyModal');
+        const codeElement = document.getElementById('copiedCode');
+        if (modal && codeElement) {
+            codeElement.textContent = code;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+    }
+
+    function closeCopyModal() {
+        const modal = document.getElementById('copyModal');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    }
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeCopyModal();
+        }
+    });
+
+    document.getElementById('copyModal')?.addEventListener('click', function(event) {
+        if (event.target === this) {
+            closeCopyModal();
+        }
+    });
+
+    function toggleUserDropdown(event) {
+        event.stopPropagation();
+        var userDropdown = document.getElementById('userDropdown');
+        if (userDropdown) {
+            userDropdown.classList.toggle('hidden');
+        }
+    }
+
+    function closeDropdownWhenClickOutside(event) {
+        var userMenuButton = document.getElementById('userMenuButton');
+        var userDropdown = document.getElementById('userDropdown');
+
+        if (!userMenuButton || !userDropdown) return;
+
+        if (!userMenuButton.contains(event.target) && !userDropdown.contains(event.target)) {
+            userDropdown.classList.add('hidden');
+        }
+    }
+
+    function initUserMenu() {
+        var userMenuButton = document.getElementById('userMenuButton');
+
+        if (!userMenuButton) return;
+
+        userMenuButton.addEventListener('click', toggleUserDropdown);
+        document.addEventListener('click', closeDropdownWhenClickOutside);
+    }
+
+    initUserMenu();
+</script>
+</body>
+</html>
+

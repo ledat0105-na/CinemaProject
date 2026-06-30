@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html class="dark" lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Event Showtime Schedule</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#a413ec",
+                        "primary-hover": "#8b10c8",
+                        "background-light": "#f7f6f8",
+                        "background-dark": "#1c1022",
+                        "card-dark": "#26122f",
+                        "border-dark": "#3b1a4d",
+                    },
+                    fontFamily: {
+                        display: ["Roboto", "sans-serif"],
+                    },
+                },
+            },
+        };
+    </script>
+
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background-color: #6b21a8;
+            border-radius: 20px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: #a413ec;
+        }
+    </style>
+</head>
+
+<body class="font-display bg-background-light dark:bg-background-dark text-gray-800 dark:text-gray-200">
+<div class="relative w-full">
+
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="min-h-screen p-6">
+        <div class="max-w-7xl mx-auto">
+
+            <!-- HEADER -->
+            <header class="mb-8">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <h1 class="text-3xl font-bold text-primary">
+                        Lịch Chiếu Phim
+                    </h1>
+
+                    <form id="dateForm" th:action="@{/staff/showtimes}" method="GET" class="flex gap-2 flex-wrap">
+                        <button
+                                th:each="dateOption : ${availableDates}"
+                                th:with="dateValue=${#strings.substringBefore(dateOption, '|')},
+                                         dateDisplay=${#strings.substringAfter(dateOption, '|')}"
+                                th:name="'date'"
+                                th:value="${dateValue}"
+                                th:attr="data-active=${dateValue == selectedDate}"
+                                class="px-4 py-2 rounded-lg border text-sm font-medium transition
+                                       border-primary/40 text-primary
+                                       hover:bg-primary hover:text-white
+                                       data-[active=true]:bg-primary
+                                       data-[active=true]:text-white
+                                       data-[active=true]:border-primary">
+                            <span th:text="${dateDisplay}">24/05</span>
+                        </button>
+                    </form>
+                </div>
+            </header>
+
+            <!-- CONTENT -->
+            <main>
+
+                <!-- EMPTY -->
+                <div th:if="${#lists.isEmpty(movies)}"
+                     class="text-center p-10 bg-card-dark rounded-xl border border-border-dark">
+                    <p class="text-lg font-semibold text-primary">
+                        Không tìm thấy phim đang chiếu trong ngày này.
+                    </p>
+                </div>
+
+                <!-- MOVIE GRID -->
+                <div th:unless="${#lists.isEmpty(movies)}"
+                     class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+
+                    <div th:each="movie : ${movies}"
+                         class="bg-card-dark rounded-xl overflow-hidden border border-border-dark
+                                hover:border-primary transition shadow-lg flex flex-col">
+
+                        <!-- POSTER -->
+                        <img th:src="${movie.posterUrl}"
+                             class="w-full h-48 object-cover"
+                             alt="Movie Poster"/>
+
+                        <!-- INFO -->
+                        <div class="p-4 flex flex-col flex-grow">
+
+                            <h3 class="text-lg font-bold text-white mb-1 truncate"
+                                th:text="${movie.title}">
+                                Movie title
+                            </h3>
+
+                            <p class="text-sm text-primary mb-3">Suất chiếu</p>
+
+                            <!-- SHOWTIMES -->
+                            <div class="grid grid-cols-3 gap-2 overflow-y-auto pr-1">
+
+                                <a th:each="showtime : ${movie.showtimes}"
+                                   th:href="@{/staff/booking/seats/{id}(id=${showtime.id})}"
+                                   th:text="${#temporals.format(showtime.startTime,'HH:mm')}"
+                                   class="text-center py-2 rounded-lg text-sm font-semibold
+                                          border border-primary/40 text-primary
+                                          hover:bg-primary hover:text-white transition">
+                                    19:30
+                                </a>
+
+                                <p th:if="${#lists.isEmpty(movie.showtimes)}"
+                                   class="text-gray-400 col-span-3 text-sm">
+                                    Chưa có suất chiếu
+                                </p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const userMenuButton = document.getElementById('userMenuButton');
+        const userDropdown = document.getElementById('userDropdown');
+
+        if (userMenuButton && userDropdown) {
+            userMenuButton.addEventListener('click', function (e) {
+                e.stopPropagation();
+                userDropdown.classList.toggle('hidden');
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!userMenuButton.contains(e.target) && !userDropdown.contains(e.target)) {
+                    userDropdown.classList.add('hidden');
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>

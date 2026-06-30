@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Chi tiết thành viên</title>
+
+    <style>
+        /* Container chung */
+        .detail-header {
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Thẻ Card chính - Thu nhỏ padding */
+        .card {
+            background: rgba(26, 13, 46, 0.6);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(169, 38, 247, 0.2);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            margin-bottom: 2rem;
+        }
+
+        /* Header trong Card chứa nút quay lại */
+        .card-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(169, 38, 247, 0.2);
+            padding-bottom: 10px;
+        }
+
+        .section-title {
+            color: #a926f7;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            margin: 0;
+        }
+
+        /* Tối ưu hóa hàng thông tin - Thu nhỏ padding */
+        .info-row {
+            display: flex;
+            align-items: center;
+            padding: 8px 0; /* Giảm từ 15px xuống 8px */
+            border-bottom: 1px solid rgba(169, 38, 247, 0.05);
+        }
+        .info-row:last-child { border-bottom: none; }
+
+        .info-label {
+            color: #a926f7;
+            font-weight: 600;
+            width: 130px; /* Thu nhỏ chiều rộng label */
+            flex-shrink: 0;
+            font-size: 0.85rem;
+        }
+
+        .info-value { color: #e0d4ff; font-size: 0.9rem; }
+
+        .points-highlight {
+            color: #6bff8f;
+            font-weight: 800;
+            font-size: 1.1rem;
+            text-shadow: 0 0 8px rgba(107, 255, 143, 0.3);
+        }
+
+        /* Bảng lịch sử đặt vé */
+        .table thead th {
+            background-color: rgba(169, 38, 247, 0.15);
+            color: #a926f7;
+            padding: 12px 15px;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            border: none;
+        }
+        .table tbody tr td {
+            padding: 12px 15px;
+            border-bottom: 1px solid rgba(169, 38, 247, 0.1);
+            vertical-align: middle;
+            font-size: 0.9rem;
+        }
+        .text-accent { color: #6bff8f; font-weight: bold; }
+
+        /* Nút quay lại nhỏ gọn */
+        .btn-back-compact {
+            padding: 5px 15px;
+            font-size: 0.8rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .btn-back-compact:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #fff;
+        }
+
+        .pagination-container { margin-top: 1.5rem; display: flex; justify-content: center; }
+        .pagination .page-link {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(169, 38, 247, 0.3);
+            color: #e0d4ff;
+            margin: 0 3px;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+        .pagination .page-item.active .page-link {
+            background: #a926f7;
+            border-color: #a926f7;
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{admin/layout :: layout(
+        content = ~{this :: content},
+        pageTitle = 'Chi tiết thành viên',
+        activeMenu = 'users'
+    )}">
+
+    <div th:fragment="content" class="container-fluid py-3">
+
+        <div class="card p-3">
+            <div class="card-header-flex">
+                <h5 class="section-title">
+                    <i class="fas fa-user-id me-2"></i>Thông tin chi tiết tài khoản
+                </h5>
+                <a th:href="@{/admin/staff/user-list}" class="btn-back-compact">
+                    <i class="fas fa-arrow-left me-1"></i> Quay lại
+                </a>
+            </div>
+
+            <div class="row gx-4">
+                <div class="col-md-4">
+                    <div class="info-row">
+                        <span class="info-label">Mã TV:</span>
+                        <span class="info-value fw-bold text-white" th:text="${user.membershipCode} ?: 'Chưa có'"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Họ tên:</span>
+                        <span class="info-value" th:text="${user.fullName}"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Email:</span>
+                        <span class="info-value" th:text="${user.email}" style="word-break: break-all;"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="info-row">
+                        <span class="info-label">SĐT:</span>
+                        <span class="info-value" th:text="${user.phone} ?: 'Chưa có'"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Ngày ĐK:</span>
+                        <span class="info-value" th:text="${#temporals.format(user.createdAt, 'dd/MM/yyyy HH:mm')}"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Nguồn:</span>
+                        <span class="badge bg-info text-dark" style="font-size: 0.7rem;" th:text="${user.authProvider} ?: 'LOCAL'"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-4" style="border-left: 1px solid rgba(169, 38, 247, 0.2);">
+                    <div class="info-row">
+                        <span class="info-label">Trạng thái:</span>
+                        <span class="badge px-2 py-1" style="font-size: 0.75rem;"
+                              th:classappend="${user.active} ? 'bg-success' : 'bg-danger'"
+                              th:text="${user.active} ? 'Hoạt động' : 'Bị khóa'"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Điểm:</span>
+                        <span class="points-highlight" th:text="${user.loyaltyPoints} + ' P'"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Tổng đơn:</span>
+                        <span class="info-value fw-bold text-info" th:text="${totalBookings} + ' đơn'"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h4 class="mb-3" style="color: #a926f7; font-weight: bold; font-size: 1.1rem;">
+            <i class="fas fa-history me-2"></i>LỊCH SỬ GIAO DỊCH
+        </h4>
+
+        <div class="card border-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead>
+                    <tr>
+                        <th class="text-center">Mã Đơn</th>
+                        <th>Phim & Suất chiếu</th>
+                        <th>Phòng/Ghế</th>
+                        <th>Tổng tiền</th>
+                        <th>Ngày đặt</th>
+                        <th class="text-center">Trạng thái</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="booking : ${bookings}">
+                        <td class="text-center fw-bold text-accent" th:text="'#' + ${booking.id}"></td>
+                        <td>
+                            <div th:if="${booking.tickets != null and !#lists.isEmpty(booking.tickets)}">
+                                <div class="fw-bold text-white" style="font-size: 0.85rem;" th:text="${booking.tickets[0].showtime.movie.title}"></div>
+                                <small class="text-info" style="font-size: 0.75rem;">
+                                    <span th:text="${#temporals.format(booking.tickets[0].showtime.startTime, 'dd/MM/yyyy HH:mm')}"></span>
+                                </small>
+                            </div>
+                        </td>
+                        <td>
+                            <div th:if="${booking.tickets != null and !#lists.isEmpty(booking.tickets)}">
+                                <small class="d-block text-white" style="font-size: 0.8rem;">
+                                    Phòng: <span th:text="${booking.tickets[0].showtime.room.name}"></span>
+                                </small>
+                                <small class="text-accent" style="font-size: 0.75rem;">
+                                    Ghế: <span th:each="ticket, iter : ${booking.tickets}"
+                                               th:text="${ticket.seat.rowName + ticket.seat.seatNumber + (!iter.last ? ', ' : '')}"></span>
+                                </small>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="fw-bold text-white" style="font-size: 0.85rem;" th:text="${#numbers.formatDecimal(booking.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></div>
+                        </td>
+                        <td style="font-size: 0.8rem;" th:text="${#temporals.format(booking.bookingDate, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td class="text-center">
+                            <span class="badge" style="font-size: 0.7rem;"
+                                  th:classappend="${booking.status == 'CONFIRMED'} ? 'bg-success' :
+                                                  (${booking.status == 'PENDING'} ? 'bg-warning text-dark' : 'bg-danger')"
+                                  th:text="${booking.status}"></span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(bookings)}">
+                        <td colspan="6" class="text-center py-4 text-muted" style="font-size: 0.9rem;">
+                            <i class="fas fa-ticket-alt fa-2x mb-2 d-block"></i>
+                            Chưa có dữ liệu giao dịch.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="pagination-container" th:if="${totalPages > 1}">
+            <ul class="pagination">
+                <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+                    <a class="page-link" th:href="@{/admin/staff/users/detail/{id}(id=${user.id}, page=${currentPage - 1}, size=${size})}">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                </li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                    th:classappend="${i == currentPage ? 'active' : ''}">
+                    <a class="page-link" th:href="@{/admin/staff/users/detail/{id}(id=${user.id}, page=${i}, size=${size})}"
+                       th:text="${i + 1}"></a>
+                </li>
+                <li class="page-item" th:classappend="${currentPage == totalPages - 1 ? 'disabled' : ''}">
+                    <a class="page-link" th:href="@{/admin/staff/users/detail/{id}(id=${user.id}, page=${currentPage + 1}, size=${size})}">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html class="dark" lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Quản lý đặt vé</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&amp;display=swap"
+          rel="stylesheet" />
+    <link
+            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+            rel="stylesheet" />
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#a413ec",
+                        "background-light": "#f7f6f8",
+                        "background-dark": "#1c1022"
+                    },
+                    fontFamily: {
+                        display: "Be Vietnam Pro"
+                    }
+                }
+            }
+        };
+    </script>
+
+</head>
+
+<body class="font-display bg-background-light dark:bg-background-dark text-gray-800 dark:text-gray-200 antialiased">
+<div class="relative w-full">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    <div class="min-h-screen p-4 sm:p-6 lg:p-8">
+        <div class="max-w-7xl mx-auto">
+
+            <header class="mb-8">
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Quản lý đặt vé</h1>
+            </header>
+
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden">
+
+                <!-- SEARCH -->
+                <form method="get" action="/staff/booking/bookings"
+                      class="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-700 flex items-center gap-3">
+
+                    <div class="relative flex-1">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
+                        search
+                    </span>
+                        <input
+                                name="keyword"
+                                th:value="${keyword}"
+                                class="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg
+                    bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100
+                    focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                                placeholder="Tìm theo mã đặt vé, mã thành viên, họ tên, SĐT, tên phim…"
+                                type="text" />
+                    </div>
+
+                    <button type="submit"
+                            class="bg-primary text-white px-4 py-2 rounded-lg font-semibold hover:opacity-90 transition">
+                        Tìm
+                    </button>
+
+                    <a th:href="@{/staff/booking/bookings}"
+                       class="bg-gray-500 text-white px-4 py-2 rounded-lg font-semibold hover:opacity-90 transition">
+                        Xóa
+                    </a>
+                </form>
+
+                <!-- TABLE -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-gray-50 dark:bg-gray-700 text-xs text-gray-700 dark:text-gray-400 uppercase tracking-wider">
+                        <tr>
+                            <th class="px-6 py-3">Mã đặt vé</th>
+                            <th class="px-6 py-3">Mã thành viên</th>
+                            <th class="px-6 py-3">Họ tên</th>
+                            <th class="px-6 py-3">Số điện thoại</th>
+                            <th class="px-6 py-3">Phim</th>
+                            <th class="px-6 py-3">Xuất chiếu</th>
+                            <th class="px-6 py-3 text-center">Trạng thái</th>
+                            <th class="px-6 py-3 text-right">Hành động</th>
+                        </tr>
+                        </thead>
+
+                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+
+                        <tr th:each="b : ${bookings}"
+                            class="hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+
+                            <td class="px-6 py-4 font-medium" th:text="${b.bookingId}"></td>
+                            <td class="px-6 py-4" th:text="${b.membershipCode}"></td>
+                            <td class="px-6 py-4" th:text="${b.customerName}"></td>
+                            <td class="px-6 py-4" th:text="${b.customerPhone}"></td>
+                            <td class="px-6 py-4" th:text="${b.movieTitle}"></td>
+
+                            <td class="px-6 py-4"
+                                th:text="${#temporals.format(b.startTime, 'dd/MM/yyyy HH:mm')}"></td>
+
+                            <td class="px-6 py-4 text-center text-xs font-semibold">
+
+                                <!-- VÉ HẾT HẠN -->
+                                <span th:if="${#temporals.createNow().isAfter(b.endTime)}"
+                                      class="px-3 py-1 rounded-full bg-gray-300 text-gray-700 dark:bg-gray-600 dark:text-gray-200">
+        Hết hạn
+    </span>
+
+                                <!-- ĐÃ IN -->
+                                <span th:if="${!#temporals.createNow().isAfter(b.endTime) and b.scanned}"
+                                      class="px-3 py-1 rounded-full bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300">
+        Đã in
+    </span>
+
+                                <!-- CHƯA IN -->
+                                <span th:if="${!#temporals.createNow().isAfter(b.endTime) and !b.scanned}"
+                                      class="px-3 py-1 rounded-full bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300">
+        Chưa in
+    </span>
+
+                            </td>
+
+
+                            <td class="px-6 py-4 text-right">
+
+                                <!-- HẾT HẠN hoặc ĐÃ IN → DISABLE -->
+                                <span th:if="${#temporals.createNow().isAfter(b.endTime) or b.scanned}"
+                                      class="bg-gray-400 text-white font-bold py-2 px-4 rounded-lg text-xs cursor-not-allowed opacity-70">
+        Nhận vé
+    </span>
+
+                                <!-- CÒN HIỆU LỰC + CHƯA IN -->
+                                <a th:if="${!#temporals.createNow().isAfter(b.endTime) and !b.scanned}"
+                                   th:href="@{/staff/ticket-info/{id}(id=${b.bookingId})}"
+                                   class="bg-primary text-white font-bold py-2 px-4 rounded-lg text-xs hover:opacity-90 transition">
+                                    Nhận vé
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- PAGINATION -->
+                <div class="p-4 flex justify-between items-center text-sm border-t border-gray-200 dark:border-gray-700">
+
+                    <div>
+                        <span th:text="'Trang ' + (${currentPage}+1) + ' / ' + ${totalPages}"></span>
+                    </div>
+
+                    <div class="flex gap-2">
+
+                        <a th:if="${currentPage > 0}"
+                           th:href="@{/staff/booking/bookings(page=${currentPage-1}, keyword=${keyword})}"
+                           class="px-3 py-1 border rounded-lg">
+                            Trước
+                        </a>
+
+                        <a th:if="${currentPage < totalPages-1}"
+                           th:href="@{/staff/booking/bookings(page=${currentPage+1}, keyword=${keyword})}"
+                           class="px-3 py-1 border rounded-lg">
+                            Sau
+                        </a>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const userMenuButton = document.getElementById("userMenuButton");
+        const userDropdown = document.getElementById("userDropdown");
+
+        if (userMenuButton && userDropdown) {
+            userMenuButton.addEventListener("click", function (event) {
+                event.stopPropagation();
+                userDropdown.classList.toggle("hidden");
+            });
+
+            // Click outside → close
+            document.addEventListener("click", function () {
+                userDropdown.classList.add("hidden");
+            });
+
+            // Prevent closing when clicking inside dropdown
+            userDropdown.addEventListener("click", function (event) {
+                event.stopPropagation();
+            });
+        }
+    });
+</script>
+
+</body>
+</html>

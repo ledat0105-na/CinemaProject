@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<aside th:fragment="accountSidebar(activePage)"
+       class="w-full lg:w-[360px] shrink-0">
+    <div class="rounded-xl border border-white/10 bg-[#2a1833] overflow-hidden">
+
+        <!-- User header -->
+        <div class="p-5 border-b border-white/10" th:if="${user != null}">
+            <div class="flex items-center gap-4">
+                <div id="avatarWrapper"
+                     class="relative size-14 rounded-full overflow-hidden border border-primary/60 cursor-pointer group shrink-0">
+                    <img id="avatarImg"
+                         th:if="${user.avatarUrl != null}"
+                         th:src="${user.avatarUrl}"
+                         class="w-full h-full object-cover"/>
+
+                    <div id="avatarTextFallback"
+                         th:if="${user.avatarUrl == null}"
+                         class="w-full h-full bg-primary/20 flex items-center justify-center text-xl font-bold text-primary">
+                        <span th:text="${user.fullName != null and !#strings.isEmpty(user.fullName) ? #strings.substring(user.fullName, 0, 1) : 'U'}">U</span>
+                    </div>
+
+                    <div class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span class="material-symbols-outlined text-white text-base">upload</span>
+                    </div>
+                </div>
+
+                <input type="file" id="avatarInput" accept="image/*" class="hidden"/>
+
+                <div class="min-w-0">
+                    <div class="text-base font-bold text-gray-100 truncate" th:text="${user.fullName}">Nguyễn Văn A</div>
+                    <div class="text-sm text-gray-400 mt-1">
+                        @<span class="text-gray-200 font-semibold" th:text="${user.username}">username</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu -->
+        <nav class="p-2 space-y-2">
+            <a th:href="@{/account/profile}"
+               th:classappend="${activePage == 'profile'} ? ' bg-primary/15 border border-primary/30 text-gray-100' : ' bg-white/5 hover:bg-white/10'"
+               class="w-full text-left flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold transition-colors">
+                <span class="material-symbols-outlined text-base">person</span>
+                Thông tin cá nhân
+            </a>
+
+            <!-- CHỈ ROLE_USER MỚI THẤY -->
+            <a sec:authorize="hasRole('USER')"
+               th:href="@{/account/points}"
+               th:classappend="${activePage == 'points'} ? ' bg-primary/15 border border-primary/30 text-gray-100' : ' bg-white/5 hover:bg-white/10'"
+               class="w-full text-left flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold transition-colors">
+                <span class="material-symbols-outlined text-base">loyalty</span>
+                Lịch sử sử dụng điểm
+            </a>
+
+            <!-- CHỈ ROLE_USER MỚI THẤY -->
+            <a sec:authorize="hasRole('USER')"
+               th:href="@{/account/bookings}"
+               th:classappend="${activePage == 'bookings'} ? ' bg-primary/15 border border-primary/30 text-gray-100' : ' bg-white/5 hover:bg-white/10'"
+               class="w-full text-left flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold transition-colors">
+                <span class="material-symbols-outlined text-base">confirmation_number</span>
+                Lịch sử mua vé
+            </a>
+
+            <a th:href="@{/account/change-password}"
+               th:classappend="${activePage == 'change-password'} ? ' bg-primary/15 border border-primary/30 text-gray-100' : ' bg-white/5 hover:bg-white/10'"
+               class="w-full text-left flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold transition-colors">
+                <span class="material-symbols-outlined text-base">lock_reset</span>
+                Đổi mật khẩu
+            </a>
+        </nav>
+    </div>
+</aside>
+
+</body>
+</html>

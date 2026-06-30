@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="admin/layout :: layout(~{::section}, ${pageTitle}, ${activeMenu})">
+<section th:fragment="content" class="content-body">
+    <meta charset="UTF-8">
+    <style>
+        :root {
+            --color-primary-bg: #1A092D;
+            --color-secondary-bg: #220B38;
+            --color-tertiary-bg: #2D1445;
+            --color-accent: #A926F7;
+            --color-text: #E0E0E0;
+            --color-text-muted: #999999;
+            --color-border: #3A1F52;
+            --color-info: #2196F3;
+            --color-warning: #ff9800;
+        }
+
+        .content-section {
+            padding: 30px;
+            background-color: var(--color-primary-bg) !important;
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+        .detail-container {
+            background: linear-gradient(135deg, #2D1445 0%, #3A1F52 100%);
+            border: 2px solid var(--color-accent);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .movie-header {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .movie-poster {
+            flex-shrink: 0;
+            width: 200px;
+            height: 300px;
+            background-color: var(--color-secondary-bg);
+            border: 2px solid var(--color-accent);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .movie-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .movie-poster.empty {
+            font-size: 48px;
+            color: var(--color-text-muted);
+        }
+
+        .movie-info {
+            flex: 1;
+        }
+
+        .detail-row {
+            display: flex;
+            margin-bottom: 15px;
+            gap: 20px;
+        }
+
+        .detail-label {
+            font-weight: bold;
+            color: var(--color-accent);
+            min-width: 140px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-value {
+            color: var(--color-text);
+            flex: 1;
+        }
+
+        .detail-value.status {
+            display: inline-block;
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+            min-width: 100px;
+        }
+
+        .status-coming {
+            background-color: rgba(255, 193, 7, 0.2);
+            color: #FFC107;
+            border: 1px solid #FFC107;
+        }
+
+        .status-showing {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+            border: 1px solid #4CAF50;
+        }
+
+        .status-stopped {
+            background-color: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+            border: 1px solid #f44336;
+        }
+
+        .description {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--color-border);
+        }
+
+        .description h4 {
+            color: var(--color-accent);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .description p {
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .genres-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .genre-tag {
+            background-color: var(--color-accent);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--color-border);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--color-accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #9620d6;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(169, 38, 247, 0.4);
+        }
+
+        .btn-warning {
+            background-color: var(--color-warning);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #e68900;
+        }
+
+        .btn-secondary {
+            background-color: #555555;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #444444;
+        }
+    </style>
+
+    <div class="detail-container">
+        <div class="movie-header">
+            <div class="movie-poster" th:if="${movie.posterUrl}">
+                <img th:src="${movie.posterUrl}" alt="Poster">
+            </div>
+            <div class="movie-poster empty" th:unless="${movie.posterUrl}">
+                <i class="fas fa-image"></i>
+            </div>
+
+            <div class="movie-info">
+                <h2 style="color: var(--color-accent); margin-bottom: 20px;" th:text="${movie.title}"></h2>
+
+                <div class="detail-row">
+                    <span class="detail-label">
+                        <i class="fas fa-user-tie"></i> Đạo diễn:
+                    </span>
+                    <span class="detail-value" th:text="${movie.director ?: 'N/A'}"></span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">
+                        <i class="fas fa-users"></i> Diễn viên:
+                    </span>
+                    <span class="detail-value" th:text="${movie.actor ?: 'N/A'}"></span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">
+                        <i class="fas fa-film"></i> Hãng phim:
+                    </span>
+                    <span class="detail-value" th:text="${movie.brand ?: 'N/A'}"></span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">
+                        <i class="fas fa-clock"></i> Thời lượng:
+                    </span>
+                    <span class="detail-value" th:text="${movie.durationMinutes} + ' phút'"></span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">
+                        <i class="fas fa-calendar-alt"></i> Công chiếu:
+                    </span>
+                    <span class="detail-value" th:text="${movie.releaseDate}"></span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">
+                        <i class="fas fa-globe"></i> Ngôn ngữ:
+                    </span>
+                    <span class="detail-value" th:text="${movie.language ?: 'N/A'}"></span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">
+                        <i class="fas fa-signal"></i> Trạng thái:
+                    </span>
+                    <span class="detail-value status">
+                        <span class="status-badge"
+                              th:classappend="${movie.status == 'COMING_SOON' ? 'status-coming' : movie.status == 'NOW_SHOWING' ? 'status-showing' : 'status-stopped'}"
+                              th:text="${movie.status == 'COMING_SOON' ? 'Sắp chiếu' : movie.status == 'NOW_SHOWING' ? 'Đang chiếu' : 'Dừng chiếu'}"></span>
+                    </span>
+                </div>
+
+                <div class="detail-row" th:if="${not #lists.isEmpty(movie.genres)}">
+                    <span class="detail-label">
+                        <i class="fas fa-tags"></i> Thể loại:
+                    </span>
+                    <div class="detail-value">
+                        <div class="genres-container">
+                            <span class="genre-tag" th:each="genre : ${movie.genres}" th:text="${genre.name}"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="description" th:if="${movie.description}">
+            <h4>
+                <i class="fas fa-align-left"></i> Nội dung tóm tắt
+            </h4>
+            <p th:text="${movie.description}"></p>
+        </div>
+
+        <div class="actions">
+            <a href="/admin/movies" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+            <a th:href="@{/admin/movies/{id}/edit(id=${movie.id})}" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Chỉnh sửa
+            </a>
+            <a th:href="@{/admin/movies/{id}/delete(id=${movie.id})}" class="btn btn-primary" onclick="return confirm('Bạn chắc chắn muốn xóa phim này?')">
+                <i class="fas fa-trash"></i> Xóa
+            </a>
+        </div>
+    </div>
+</section>
+</html>

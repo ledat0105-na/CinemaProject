@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý thành viên</title>
+
+    <style>
+        /* --- GIỮ NGUYÊN STYLE CŨ --- */
+        .search-wrapper { padding: 30px 0; margin-bottom: 20px; }
+        .search-container { max-width: 700px; display: flex; flex-direction: column; gap: 12px; }
+        .search-title { color: #a926f7; font-weight: bold; font-size: 1.1rem; letter-spacing: 1px; display: flex; align-items: center; gap: 10px; text-transform: uppercase; }
+        .search-box { display: flex; align-items: center; background: rgba(43, 31, 68, 0.7); border: 2px solid rgba(169, 38, 247, 0.3); border-radius: 15px; overflow: hidden; transition: all 0.3s ease; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); }
+        .search-box:focus-within { border-color: #a926f7; box-shadow: 0 0 15px rgba(169, 38, 247, 0.4); transform: translateY(-2px); }
+        .search-input { flex: 1; height: 60px; padding: 0 25px; background: transparent; border: none; color: #e0d4ff; font-size: 1.1rem; outline: none; }
+        .search-btn { height: 60px; width: 80px; background: linear-gradient(45deg, #a926f7, #8b6bff); border: none; color: #fff; font-size: 1.3rem; cursor: pointer; transition: 0.3s; }
+        .card { background: rgba(26, 13, 46, 0.6); backdrop-filter: blur(12px); border: 1px solid rgba(169, 38, 247, 0.2); border-radius: 20px; overflow: hidden; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3); }
+        .table thead th { background-color: rgba(169, 38, 247, 0.15); color: #a926f7; padding: 20px; border-bottom: 2px solid rgba(169, 38, 247, 0.2); text-transform: uppercase; font-size: 0.85rem; }
+        .table tbody tr { color: #e0d4ff; transition: background 0.2s; }
+        .table tbody tr:hover { background: rgba(169, 38, 247, 0.05); }
+        .text-accent { color: #6bff8f; }
+
+        /* --- PHẦN PHÂN TRANG LÀM MỚI --- */
+        .pagination-container {
+            margin-top: 50px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .pagination {
+            display: flex;
+            list-style: none;
+            padding: 0;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .pagination .page-item {
+            display: inline-block;
+        }
+
+        .pagination .page-link {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(43, 31, 68, 0.6);
+            border: 1px solid rgba(169, 38, 247, 0.4);
+            color: #e0d4ff;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Hiệu ứng hover cho nút trang */
+        .pagination .page-link:hover:not(.disabled) {
+            background: rgba(169, 38, 247, 0.2);
+            border-color: #a926f7;
+            color: #fff;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(169, 38, 247, 0.3);
+        }
+
+        /* Nút đang kích hoạt (Trang hiện tại) */
+        .pagination .page-item.active .page-link {
+            background: linear-gradient(45deg, #a926f7, #8b6bff);
+            border-color: #a926f7;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(169, 38, 247, 0.6);
+        }
+
+        /* Nút bị vô hiệu hóa */
+        .pagination .page-item.disabled .page-link {
+            opacity: 0.3;
+            cursor: not-allowed;
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Nút rộng hơn cho "Trang trước/sau" */
+        .page-nav {
+            width: auto !important;
+            padding: 0 20px !important;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{admin/layout :: layout(
+        content = ~{this :: content},
+        pageTitle = 'Quản lý thành viên',
+        activeMenu = 'users'
+    )}">
+
+    <div th:fragment="content">
+
+        <div th:if="${message}" class="alert alert-info text-center mb-4"
+             style="background: rgba(107, 255, 143, 0.1); border: 1px solid #6bff8f; color: #6bff8f; border-radius: 12px;">
+            <i class="fas fa-info-circle me-2"></i><strong th:text="${message}"></strong>
+        </div>
+
+        <div class="search-wrapper">
+            <div class="search-container">
+                <div class="search-title">
+                    <i class="fas fa-user-friends"></i> Tìm kiếm thành viên
+                </div>
+                <form th:action="@{/admin/staff/user-list}" method="get" class="search-box">
+                    <input type="text" name="keyword" th:value="${keyword}" class="search-input"
+                           placeholder="Nhập Email, mã thành viên hoặc số điện thoại..." autocomplete="off">
+                    <input type="hidden" name="active" th:value="${param.active}" />
+                    <input type="hidden" name="page" value="0" />
+                    <input type="hidden" name="size" th:value="${size}" />
+                    <button type="submit" class="search-btn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead>
+                    <tr>
+                        <th class="text-center">ID</th>
+                        <th>Mã TV</th>
+                        <th>Họ tên</th>
+                        <th>Email</th>
+                        <th>Số điện thoại</th>
+                        <th class="text-center">Điểm số</th>
+                        <th class="text-center">Trạng thái</th>
+                        <th class="text-center">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="user : ${users}">
+                        <td class="text-center fw-bold text-accent" th:text="${user.id}"></td>
+                        <td th:text="${user.membershipCode} ?: '---'"></td>
+                        <td class="fw-bold" th:text="${user.fullName}"></td>
+                        <td th:text="${user.email}"></td>
+                        <td th:text="${user.phone} ?: '-'"></td>
+                        <td class="text-center">
+                            <span class="badge bg-dark text-accent" th:text="${user.loyaltyPoints}"></span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge"
+                                  th:classappend="${user.active} ? 'bg-success' : 'bg-danger'"
+                                  th:text="${user.active} ? 'Hoạt động' : 'Bị khóa'"></span>
+                        </td>
+                        <td class="text-center">
+                            <a th:href="@{/admin/staff/users/detail/{id}(id=${user.id})}"
+                               class="btn btn-outline-info btn-sm me-2" title="Xem chi tiết">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a th:href="@{/admin/staff/users/edit/{id}(id=${user.id})}"
+                               class="btn btn-outline-warning btn-sm" title="Chỉnh sửa">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="pagination-container" th:if="${totalPages > 1}">
+            <ul class="pagination" th:with="
+                startPage=${currentPage - 2 < 0 ? 0 : currentPage - 2},
+                endPage=${currentPage + 2 > totalPages - 1 ? totalPages - 1 : currentPage + 2}">
+
+                <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+                    <a class="page-link" th:href="@{/admin/staff/user-list(page=0, size=${size}, keyword=${keyword}, active=${param.active})}">
+                        <i class="fas fa-angle-double-left"></i>
+                    </a>
+                </li>
+
+                <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+                    <a class="page-link page-nav" th:href="@{/admin/staff/user-list(page=${currentPage - 1}, size=${size}, keyword=${keyword}, active=${param.active})}">
+                        Trước
+                    </a>
+                </li>
+
+                <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}"
+                    th:classappend="${i == currentPage ? 'active' : ''}">
+                    <a class="page-link"
+                       th:href="@{/admin/staff/user-list(page=${i}, size=${size}, keyword=${keyword}, active=${param.active})}"
+                       th:text="${i + 1}"></a>
+                </li>
+
+                <li class="page-item" th:classappend="${currentPage == totalPages - 1 ? 'disabled' : ''}">
+                    <a class="page-link page-nav" th:href="@{/admin/staff/user-list(page=${currentPage + 1}, size=${size}, keyword=${keyword}, active=${param.active})}">
+                        Sau
+                    </a>
+                </li>
+
+                <li class="page-item" th:classappend="${currentPage == totalPages - 1 ? 'disabled' : ''}">
+                    <a class="page-link" th:href="@{/admin/staff/user-list(page=${totalPages - 1}, size=${size}, keyword=${keyword}, active=${param.active})}">
+                        <i class="fas fa-angle-double-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

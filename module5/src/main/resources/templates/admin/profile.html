@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thông Tin Người Dùng - CinemaGo</title>
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,0" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#a413ec",
+                        "background-light": "#f7f6f8",
+                        "background-dark": "#1c1022",
+                    },
+                    fontFamily: {
+                        display: ["Be Vietnam Pro", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+
+<body class="bg-background-dark font-display text-gray-200 min-h-screen flex flex-col">
+
+<!-- HEADER -->
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow flex items-center justify-center px-4 py-12">
+
+    <!-- Card thông tin user -->
+    <div class="w-full max-w-4xl bg-[#2a1833] p-8 rounded-xl shadow-lg border border-white/10"
+         th:object="${user}">
+
+        <!-- Thông báo server-side (khi redirect) -->
+        <div th:if="${successMessage}"
+             class="mb-4 rounded-lg bg-emerald-500/10 border border-emerald-500/40 text-emerald-300 px-4 py-3 text-sm">
+            <span th:text="${successMessage}">Cập nhật thành công.</span>
+        </div>
+        <div th:if="${errorMessage}"
+             class="mb-4 rounded-lg bg-red-500/10 border border-red-500/40 text-red-300 px-4 py-3 text-sm">
+            <span th:text="${errorMessage}">Có lỗi xảy ra.</span>
+        </div>
+
+        <!-- Header profile -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+            <div class="flex items-center gap-4">
+                <!-- Avatar -->
+                <div id="avatarWrapper"
+                     class="relative size-16 rounded-full overflow-hidden border border-primary/60 cursor-pointer group">
+
+                    <img id="avatarImg"
+                         th:if="*{avatarUrl != null}"
+                         th:src="*{avatarUrl}"
+                         class="w-full h-full object-cover"/>
+
+                    <div id="avatarTextFallback"
+                         th:if="*{avatarUrl == null}"
+                         class="w-full h-full bg-primary/20 flex items-center justify-center text-2xl font-bold text-primary">
+                        <span th:text="${#strings.substring(*{fullName}, 0, 1)}">U</span>
+                    </div>
+
+                    <div class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span class="material-symbols-outlined text-white">upload</span>
+                    </div>
+
+
+                    <!-- Overlay khi hover -->
+                    <div class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span class="material-symbols-outlined text-white">upload</span>
+                    </div>
+                </div>
+
+                <!-- Input file ẩn -->
+                <input type="file" id="avatarInput" accept="image/*" class="hidden"/>
+
+                <div>
+                    <h1 class="text-2xl md:text-2xl font-bold" th:text="*{fullName}">Nguyễn Văn A</h1>
+                    <p class="text-sm text-gray-400 mt-2">
+                        Tên đăng nhập:
+                        <span class="font-medium text-gray-200" th:text="*{username}">username</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+                <!-- Nút toggle chỉnh sửa / hoàn tất -->
+                <button type="button"
+                        id="editToggleBtn"
+                        class="inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold bg-primary hover:bg-primary/90 transition-colors">
+                    <span class="material-symbols-outlined text-base mr-1">edit</span>
+                    <span id="editToggleText">Chỉnh sửa thông tin</span>
+                </button>
+
+                <!-- Nút mở popup đổi mật khẩu -->
+                <button type="button"
+                        id="changePasswordBtn"
+                        class="inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold bg-[#3c2348] hover:bg-[#3c2348]/80 transition-colors">
+                    <span class="material-symbols-outlined text-base mr-1">lock_reset</span>
+                    Đổi mật khẩu
+                </button>
+            </div>
+        </div>
+
+        <!-- FORM CHỈNH SỬA -->
+        <form id="profileForm"
+              class="grid grid-cols-1 md:grid-cols-2 gap-y-4 md:gap-x-8"
+              onsubmit="return false">
+
+            <!-- Cột 1 -->
+            <div class="space-y-4">
+                <!-- Username (không cho sửa) -->
+                <div>
+                    <label class="block text-sm font-medium mb-1">
+                        Tài khoản
+                    </label>
+                    <input type="text"
+                           th:field="*{username}"
+                           placeholder="Tên tài khoản"
+                           disabled
+                           class="w-full rounded-lg bg-[#1c1022] border border-white/10 px-4 py-2 text-sm text-gray-400 cursor-not-allowed"/>
+                    <p class="min-h-5"></p>
+                </div>
+
+                <!-- Họ và tên -->
+                <div>
+                    <label class="block text-sm font-medium mb-1">
+                        Họ và tên <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text"
+                           th:field="*{fullName}"
+                           name="fullName"
+                           data-editable="true"
+                           placeholder="Họ và tên"
+                           class="profile-input w-full rounded-lg bg-[#1c1022] border border-white/10 px-4 py-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary"/>
+                    <p class="min-h-5"></p>
+                </div>
+
+                <!-- Ngày sinh -->
+                <div>
+                    <label class="block text-sm font-medium mb-1">
+                        Ngày sinh
+                    </label>
+                    <input type="date"
+                           name="birthday"
+                           data-editable="true"
+                           class="profile-input w-full rounded-lg bg-[#1c1022] border border-white/10 px-4 py-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary"
+                           th:value="*{birthday != null ? #temporals.format(birthday, 'yyyy-MM-dd') : ''}"/>
+                    <p class="min-h-5"></p>
+                </div>
+
+                <!-- Địa chỉ (cột trái) -->
+                <div>
+                    <label class="block text-sm font-medium mb-1">
+                        Địa chỉ
+                    </label>
+                    <input type="text"
+                           th:field="*{address}"
+                           name="address"
+                           data-editable="true"
+                           placeholder="Địa chỉ"
+                           class="profile-input w-full rounded-lg bg-[#1c1022] border border-white/10 px-4 py-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary"/>
+                    <p class="min-h-5"></p>
+                </div>
+            </div>
+
+            <!-- Cột 2 -->
+            <div class="space-y-4">
+                <!-- Giới tính -->
+                <div>
+                    <label class="block text-sm font-medium mb-1">
+                        Giới tính
+                    </label>
+                    <select th:field="*{gender}"
+                            name="gender"
+                            data-editable="true"
+                            class="profile-input w-full rounded-lg bg-[#1c1022] border border-white/10 px-4 py-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary">
+                        <option value="" disabled
+                                th:selected="${gender == null}">Chọn giới tính</option>
+                        <option value="MALE">Nam</option>
+                        <option value="FEMALE">Nữ</option>
+                        <option value="OTHER">Khác</option>
+                    </select>
+                    <p class="min-h-5"></p>
+                </div>
+
+                <!-- Email -->
+                <div>
+                    <label class="block text-sm font-medium mb-1">
+                        Email <span class="text-red-500">*</span>
+                    </label>
+                    <input type="email"
+                           th:field="*{email}"
+                           name="email"
+                           data-editable="true"
+                           placeholder="Email"
+                           class="profile-input w-full rounded-lg bg-[#1c1022] border border-white/10 px-4 py-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary"/>
+                    <p class="min-h-5"></p>
+                </div>
+
+                <!-- Số điện thoại -->
+                <div>
+                    <label class="block text-sm font-medium  mb-1">
+                        Số điện thoại
+                    </label>
+                    <input type="text"
+                           th:field="*{phone}"
+                           name="phone"
+                           data-editable="true"
+                           placeholder="Số điện thoại"
+                           class="profile-input w-full rounded-lg bg-[#1c1022] border border-white/10 px-4 py-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary"/>
+                    <p class="min-h-5"></p>
+                </div>
+
+                <!-- Trạng thái tài khoản (cột phải, song song Địa chỉ) -->
+                <div>
+                    <label class="block text-sm font-medium mb-1">
+                        Trạng thái tài khoản
+                    </label>
+                    <div class="w-full rounded-lg bg-[#1c1022] border border-white/10 px-4 py-2 text-sm min-h-[44px] flex items-center">
+                        <span th:if="*{active}" class="text-emerald-400 font-medium">Đang hoạt động</span>
+                        <span th:if="*{!active}" class="text-yellow-300 font-medium">Tạm khóa</span>
+                    </div>
+                    <p class="min-h-5"></p>
+                </div>
+            </div>
+        </form>
+
+        <!-- Footer nhỏ -->
+        <p class="text-center text-xs text-gray-500 mt-6">
+            Nếu thông tin có sai lệch, vui lòng nhấn
+            <span class="font-medium text-primary">"Chỉnh sửa thông tin"</span> để cập nhật.
+        </p>
+    </div>
+</main>
+
+<!-- MODAL XÁC NHẬN LƯU PROFILE -->
+<div id="confirmModal"
+     class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60">
+    <div class="bg-[#2a1833] rounded-xl p-6 w-full max-w-md border border-white/10 shadow-xl">
+        <h2 class="text-lg font-semibold mb-2">Xác nhận cập nhật</h2>
+        <p class="text-sm text-gray-300 mb-4">
+            Bạn có chắc chắn muốn lưu các thay đổi thông tin hồ sơ của mình?
+        </p>
+        <div class="flex justify-end gap-2">
+            <button type="button"
+                    id="confirmNoBtn"
+                    class="px-4 py-2 text-sm rounded-lg border border-white/20 text-gray-200 hover:bg-white/5 transition-colors">
+                Hủy
+            </button>
+            <button type="button"
+                    id="confirmYesBtn"
+                    class="px-4 py-2 text-sm rounded-lg bg-primary hover:bg-primary/90 font-semibold transition-colors">
+                Lưu thay đổi
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL ĐỔI MẬT KHẨU -->
+<div id="changePasswordModal"
+     class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60">
+    <div class="bg-[#2a1833] rounded-xl p-6 w-full max-w-md border border-white/10 shadow-xl">
+        <h2 class="text-lg font-semibold mb-4">Đổi mật khẩu</h2>
+        <form id="changePasswordForm" class="space-y-4" onsubmit="return false;">
+            <div>
+                <label class="block text-sm font-medium mb-1">
+                    Mật khẩu hiện tại <span class="text-red-500">*</span>
+                </label>
+                <input type="password"
+                       id="currentPassword"
+                       class="w-full rounded-lg bg-[#1c1022] border border-white/10 px-4 py-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary"
+                       placeholder="Nhập mật khẩu hiện tại">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">
+                    Mật khẩu mới <span class="text-red-500">*</span>
+                </label>
+                <input type="password"
+                       id="newPassword"
+                       class="w-full rounded-lg bg-[#1c1022] border border-white/10 px-4 py-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary"
+                       placeholder="Nhập mật khẩu mới">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">
+                    Nhập lại mật khẩu mới <span class="text-red-500">*</span>
+                </label>
+                <input type="password"
+                       id="confirmNewPassword"
+                       class="w-full rounded-lg bg-[#1c1022] border border-white/10 px-4 py-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary"
+                       placeholder="Nhập lại mật khẩu mới">
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button"
+                        id="changePwdCancelBtn"
+                        class="px-4 py-2 text-sm rounded-lg border border-white/20 text-gray-200 hover:bg-white/5 transition-colors">
+                    Hủy
+                </button>
+                <button type="button"
+                        id="changePwdSaveBtn"
+                        class="px-4 py-2 text-sm rounded-lg bg-primary hover:bg-primary/90 font-semibold transition-colors">
+                    Cập nhật mật khẩu
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toastContainer"
+     class="fixed top-4 right-4 z-[60] space-y-2"></div>
+
+<script>
+    const editBtn = document.getElementById('editToggleBtn');
+    const editText = document.getElementById('editToggleText');
+
+    // Chỉ select các field cho phép chỉnh sửa
+    const editableInputs = document.querySelectorAll('.profile-input[data-editable="true"]');
+
+    const modal = document.getElementById('confirmModal');
+    const confirmYesBtn = document.getElementById('confirmYesBtn');
+    const confirmNoBtn = document.getElementById('confirmNoBtn');
+
+    const changePasswordBtn = document.getElementById('changePasswordBtn');
+    const changePasswordModal = document.getElementById('changePasswordModal');
+    const changePwdCancelBtn = document.getElementById('changePwdCancelBtn');
+    const changePwdSaveBtn = document.getElementById('changePwdSaveBtn');
+
+    const toastContainer = document.getElementById('toastContainer');
+
+    let isEditing = false;
+
+    function setEditing(enabled) {
+        isEditing = enabled;
+
+        editableInputs.forEach(input => {
+            input.disabled = !enabled;
+
+            if (enabled) {
+                input.classList.add('outline-none', 'ring-2', 'ring-primary/60', 'bg-[#24112f]');
+            } else {
+                input.classList.remove('ring-2', 'ring-primary/60', 'bg-[#24112f]');
+            }
+        });
+
+        editText.textContent = enabled ? 'Hoàn tất chỉnh sửa' : 'Chỉnh sửa thông tin';
+    }
+
+    function openModal() {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    function openChangePasswordModal() {
+        changePasswordModal.classList.remove('hidden');
+        changePasswordModal.classList.add('flex');
+    }
+
+    function closeChangePasswordModal() {
+        changePasswordModal.classList.add('hidden');
+        changePasswordModal.classList.remove('flex');
+        // Clear input
+        document.getElementById('currentPassword').value = '';
+        document.getElementById('newPassword').value = '';
+        document.getElementById('confirmNewPassword').value = '';
+    }
+
+    function showToast(type, message) {
+        const toast = document.createElement('div');
+
+        const baseClasses = 'max-w-sm px-4 py-3 rounded-lg shadow-lg text-sm flex items-start gap-2 border transition-all duration-300';
+        let colorClasses = '';
+        let icon = '';
+
+        if (type === 'success') {
+            // Nền 100% opacity
+            colorClasses = 'bg-emerald-500 border-emerald-600 text-white';
+            icon = 'check_circle';
+        } else {
+            colorClasses = 'bg-red-500 border-red-600 text-white';
+            icon = 'error';
+        }
+
+        toast.className = baseClasses + ' ' + colorClasses + ' opacity-0 translate-y-2';
+
+        toast.innerHTML = `
+            <span class="material-symbols-outlined text-base mt-[1px]">${icon}</span>
+            <div>${message}</div>
+        `;
+
+        toastContainer.appendChild(toast);
+
+        // Fade in
+        requestAnimationFrame(() => {
+            toast.classList.remove('opacity-0', 'translate-y-2');
+        });
+
+        // Auto remove
+        setTimeout(() => {
+            toast.classList.add('opacity-0', 'translate-y-2');
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    // Mặc định: khóa các field chỉnh sửa
+    setEditing(false);
+
+    // Nhấn nút chỉnh sửa / hoàn tất
+    editBtn.addEventListener('click', () => {
+        if (!isEditing) {
+            // Bắt đầu chỉnh sửa
+            setEditing(true);
+        } else {
+            // Đang chỉnh sửa -> hỏi xác nhận trước khi lưu
+            openModal();
+        }
+    });
+
+    // Hủy trong modal: đóng modal, giữ nguyên chế độ chỉnh sửa
+    confirmNoBtn.addEventListener('click', () => {
+        closeModal();
+    });
+
+    // Đồng ý trong modal: gửi request /update_profile
+    confirmYesBtn.addEventListener('click', () => {
+        const payload = {};
+
+        editableInputs.forEach(input => {
+            const name = input.name;
+            if (name) {
+                payload[name] = input.value.trim();
+            }
+        });
+
+        fetch('/update_profile', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        }).then(response => {
+            closeModal();
+
+            if (response.ok) {
+                setEditing(false);
+                showToast('success', 'Cập nhật thông tin thành công.');
+                // location.reload();
+            } else {
+                showToast('error', 'Cập nhật thất bại. Vui lòng kiểm tra lại thông tin.');
+            }
+        }).catch(err => {
+            console.error(err);
+            closeModal();
+            showToast('error', 'Có lỗi kết nối. Vui lòng thử lại sau.');
+        });
+    });
+
+    // Đổi mật khẩu
+    changePasswordBtn.addEventListener('click', () => {
+        openChangePasswordModal();
+    });
+
+    changePwdCancelBtn.addEventListener('click', () => {
+        closeChangePasswordModal();
+    });
+
+    changePwdSaveBtn.addEventListener('click', () => {
+        const currentPassword = document.getElementById('currentPassword').value.trim();
+        const newPassword = document.getElementById('newPassword').value.trim();
+        const confirmNewPassword = document.getElementById('confirmNewPassword').value.trim();
+
+        if (!currentPassword || !newPassword || !confirmNewPassword) {
+            showToast('error', 'Vui lòng nhập đầy đủ thông tin mật khẩu.');
+            return;
+        }
+
+        if (newPassword !== confirmNewPassword) {
+            showToast('error', 'Mật khẩu mới và xác nhận mật khẩu không khớp.');
+            return;
+        }
+
+        fetch('/change-password', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+                // Nếu dùng CSRF: thêm 'X-CSRF-TOKEN': token
+            },
+            body: JSON.stringify({
+                currentPassword: currentPassword,
+                newPassword: newPassword,
+                confirmNewPassword: confirmNewPassword
+            })
+        }).then(response => {
+            if (response.ok) {
+                showToast('success', 'Đổi mật khẩu thành công.');
+                closeChangePasswordModal();
+            } else {
+                showToast('error', 'Đổi mật khẩu thất bại. Vui lòng kiểm tra lại thông tin.');
+            }
+        }).catch(err => {
+            console.error(err);
+            showToast('error', 'Có lỗi kết nối. Vui lòng thử lại sau.');
+        });
+    });
+
+    const avatarWrapper = document.getElementById("avatarWrapper");
+    const avatarInput = document.getElementById("avatarInput");
+    const avatarImg = document.getElementById("avatarImg");
+    const avatarTextFallback = document.getElementById("avatarTextFallback");
+
+    // Click vào avatar → mở chọn file
+    avatarWrapper.addEventListener("click", () => {
+        avatarInput.click();
+    });
+
+    // Khi chọn file
+    avatarInput.addEventListener("change", () => {
+        const file = avatarInput.files[0];
+        if (!file) return;
+
+        // Kiểm tra size < 5MB
+        if (file.size > 5 * 1024 * 1024) {
+            showToast("error", "Ảnh quá lớn. Giới hạn 5MB.");
+            return;
+        }
+
+        // Preview tạm trước (UI đẹp hơn)
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            if (avatarImg) {
+                avatarImg.src = e.target.result;
+            } else {
+                // Nếu chưa có <img> thì tạo mới
+                const img = document.createElement("img");
+                img.id = "avatarImg";
+                img.className = "w-full h-full object-cover";
+                img.src = e.target.result;
+
+                avatarWrapper.innerHTML = "";
+                avatarWrapper.appendChild(img);
+            }
+
+            if (avatarTextFallback) {
+                avatarTextFallback.classList.add("hidden");
+            }
+        };
+        reader.readAsDataURL(file);
+
+        // Gửi file lên server
+        uploadAvatar(file);
+    });
+
+    function uploadAvatar(file) {
+        const formData = new FormData();
+        formData.append("avatar", file);
+
+        fetch("/update-avatar", {
+            method: "POST",
+            body: formData
+        })
+            .then(response => {
+                if (response.ok) {
+                    showToast("success", "Cập nhật avatar thành công.");
+                } else {
+                    showToast("error", "Không thể cập nhật avatar.");
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                showToast("error", "Lỗi kết nối. Thử lại sau.");
+            });
+    }
+</script>
+
+<script>
+    const userMenuButton = document.getElementById('userMenuButton');
+    const userDropdown   = document.getElementById('userDropdown');
+
+    userMenuButton?.addEventListener('click', () => {
+        userDropdown.classList.toggle('hidden');
+    });
+
+    // Đóng dropdown khi click bên ngoài
+    document.addEventListener('click', (e) => {
+        if (!userMenuButton?.contains(e.target) && !userDropdown?.contains(e.target)) {
+            userDropdown.classList.add('hidden');
+        }
+    });
+</script>
+</body>
+</html>

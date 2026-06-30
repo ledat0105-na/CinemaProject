@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="admin/layout :: layout(~{::section}, 'Thống kê - Thống kê phim', 'stats_movie')">
+<section th:fragment="content" class="content-body">
+    <meta charset="UTF-8">
+    <!-- Chart.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        /* CSS cho Stats Movie Page - Premium Dark Mode */
+        :root {
+            --color-primary-bg: #1A092D;
+            --color-sidebar: #220B38;
+            --color-light-text: #EAEAEA;
+            --color-secondary-text: #B0B0B0;
+            --color-accent: #A926F7;
+            --color-accent-hover: #C55CFF;
+            --color-active-bg: #2D1445;
+            --color-border: #3A1F52;
+            --color-success: #27AE60;
+            --color-warning: #F39C12;
+            --color-info: #3498DB;
+        }
+        
+        .content-section {
+            background-color: var(--color-primary-bg) !important;
+            padding: 30px;
+        }
+
+        body {
+            background-color: var(--color-primary-bg) !important;
+        }
+
+        .main-content {
+            background-color: var(--color-primary-bg) !important;
+        }
+        
+        /* Header Section */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--color-border);
+        }
+        
+        .section-title {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .section-title i {
+            font-size: 36px;
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Summary Cards Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #2D1445 0%, #3A1F52 100%);
+            border: 2px solid var(--color-accent);
+            border-radius: 16px;
+            padding: 30px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 25px rgba(169, 38, 247, 0.2);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(169, 38, 247, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+        
+        .stat-card:hover {
+            box-shadow: 0 12px 40px rgba(169, 38, 247, 0.4);
+            transform: translateY(-8px) scale(1.02);
+            border-color: var(--color-accent-hover);
+        }
+        
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(169, 38, 247, 0.4);
+        }
+        
+        .stat-card h3 {
+            font-size: 42px;
+            font-weight: 900;
+            margin: 0;
+            color: #FFFFFF;
+            line-height: 1.2;
+            background: linear-gradient(135deg, #FFFFFF 0%, var(--color-accent-hover) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        .stat-card .currency-label {
+            font-size: 12px;
+            color: var(--color-secondary-text);
+            margin: 0 0 4px 0;
+            font-weight: 500;
+        }
+        
+        .stat-card .revenue-label {
+            font-size: 14px;
+            color: var(--color-secondary-text);
+            margin: 0 0 8px 0;
+        }
+        
+        .stat-card h3.revenue-large {
+            font-size: clamp(20px, 3.5vw, 32px);
+            display: block;
+            line-height: 1.2;
+            margin: 0;
+            font-weight: 700;
+        }
+        
+        .stat-card h3.revenue-large .formatted-revenue {
+            font-size: inherit;
+            display: inline;
+        }
+        
+        /* Giảm font size khi số lớn (hàng trăm tỉ) */
+        .stat-card h3.revenue-large[data-revenue*="000000000"] {
+            font-size: clamp(18px, 3vw, 26px);
+        }
+        
+        .stat-card h3.revenue-large[data-revenue*="000000000000"] {
+            font-size: clamp(16px, 2.5vw, 22px);
+        }
+        
+        .stat-card h3 .currency-amount {
+            display: inline;
+            line-height: 1.2;
+        }
+        
+        .stat-card h3 .currency-unit {
+            display: none; /* Ẩn vì đã đưa lên trên */
+        }
+        
+        .stat-card p {
+            color: var(--color-secondary-text);
+            font-size: 14px;
+            margin: 10px 0 0 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+        
+        .stat-card-trend {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--color-success);
+        }
+        
+        /* Chart Container */
+        .chart-container {
+            background: linear-gradient(135deg, #2D1445 0%, #3A1F52 100%);
+            border: 2px solid var(--color-accent);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .chart-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--color-light-text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .chart-area {
+            position: relative;
+            height: 400px;
+            padding: 20px;
+        }
+        
+        /* Table Container */
+        .table-container {
+            background: linear-gradient(135deg, #2D1445 0%, #3A1F52 100%);
+            border: 2px solid var(--color-accent);
+            border-radius: 16px;
+            padding: 0;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            animation: fadeInUp 1s ease-out;
+        }
+        
+        .table-header {
+            padding: 25px 30px;
+            border-bottom: 2px solid var(--color-border);
+            background: rgba(169, 38, 247, 0.1);
+        }
+        
+        .table-header h3 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--color-light-text);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        table thead tr {
+            background: linear-gradient(135deg, var(--color-active-bg) 0%, #3A1F52 100%);
+            color: var(--color-light-text);
+        }
+        
+        table th, table td {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--color-border);
+            color: var(--color-light-text);
+        }
+        
+        table th {
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--color-secondary-text);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        table tbody tr {
+            transition: all 0.3s ease;
+        }
+        
+        table tbody tr:hover {
+            background: rgba(169, 38, 247, 0.15);
+            transform: scale(1.01);
+        }
+        
+        table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            font-weight: 900;
+            font-size: 18px;
+            margin-right: 15px;
+        }
+        
+        .rank-badge.gold {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #000;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+        }
+        
+        .rank-badge.silver {
+            background: linear-gradient(135deg, #C0C0C0 0%, #808080 100%);
+            color: #000;
+            box-shadow: 0 4px 15px rgba(192, 192, 192, 0.4);
+        }
+        
+        .rank-badge.bronze {
+            background: linear-gradient(135deg, #CD7F32 0%, #8B4513 100%);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(205, 127, 50, 0.4);
+        }
+        
+        .rank-badge.other {
+            background: linear-gradient(135deg, var(--color-active-bg) 0%, #3A1F52 100%);
+            color: var(--color-light-text);
+            border: 2px solid var(--color-border);
+        }
+        
+        .movie-name {
+            font-weight: 600;
+            color: var(--color-light-text);
+            font-size: 16px;
+        }
+        
+        .movie-genres {
+            font-size: 12px;
+            color: var(--color-secondary-text);
+            margin-top: 5px;
+        }
+        
+        .ticket-count {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--color-info);
+        }
+        
+        .revenue-amount {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--color-success);
+            word-break: break-word;
+            overflow-wrap: break-word;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1.2;
+        }
+        
+        .revenue-amount.large {
+            font-size: clamp(14px, 2vw, 20px);
+        }
+        
+        .revenue-amount .currency-amount {
+            display: block;
+        }
+        
+        .revenue-amount .currency-unit {
+            font-size: 0.5em;
+            margin-top: 0.3em;
+            opacity: 0.9;
+            display: block;
+            line-height: 1;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: var(--color-active-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-accent) 0%, var(--color-accent-hover) 100%);
+            border-radius: 10px;
+            transition: width 1s ease-out;
+            box-shadow: 0 0 10px rgba(169, 38, 247, 0.5);
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--color-secondary-text);
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        .empty-state i {
+            font-size: 80px;
+            margin-bottom: 25px;
+            opacity: 0.3;
+            color: var(--color-accent);
+        }
+        
+        .empty-state p {
+            font-size: 18px;
+            margin-top: 20px;
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        /* Filter Form */
+        .filter-container {
+            background: linear-gradient(135deg, #2D1445 0%, #3A1F52 100%);
+            border: 2px solid var(--color-accent);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-container label {
+            color: var(--color-light-text);
+            font-weight: 600;
+            margin-right: 5px;
+        }
+
+        .filter-container select,
+        .filter-container input {
+            padding: 10px 15px;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            background-color: var(--color-active-bg);
+            color: var(--color-light-text);
+            font-size: 14px;
+            min-width: 120px;
+        }
+
+        .filter-container select:focus,
+        .filter-container input:focus {
+            outline: none;
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px rgba(169, 38, 247, 0.2);
+        }
+
+        .filter-container button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .filter-container button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(169, 38, 247, 0.4);
+        }
+
+        .filter-container .btn-reset {
+            background: linear-gradient(135deg, #6C757D 0%, #5A6268 100%);
+        }
+
+        .filter-container .btn-reset:hover {
+            background: linear-gradient(135deg, #5A6268 0%, #4A5258 100%);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-title {
+                font-size: 24px;
+            }
+            
+            table th, table td {
+                padding: 15px;
+                font-size: 14px;
+            }
+
+            .filter-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-container select,
+            .filter-container input {
+                width: 100%;
+            }
+        }
+    </style>
+    
+    <div class="section-header">
+        <h2 class="section-title">
+            <i class="fas fa-chart-line"></i>
+            Thống kê phim
+        </h2>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="filter-container" style="background: linear-gradient(135deg, #2D1445 0%, #3A1F52 100%); border: 2px solid var(--color-accent); border-radius: 16px; padding: 20px; margin-bottom: 30px;">
+        <form method="get" action="/admin/stats/movies" style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap; width: 100%;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <label for="fromDate" style="color: var(--color-light-text); font-weight: 600; white-space: nowrap;">
+                    <i class="fas fa-calendar-day"></i> Từ ngày:
+                </label>
+                <input type="date" id="fromDate" name="fromDate" 
+                       th:value="${selectedFromDate}"
+                       style="padding: 10px 15px; border: 1px solid var(--color-border); border-radius: 8px; background-color: var(--color-active-bg); color: var(--color-light-text); font-size: 14px; min-width: 150px;">
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <label for="toDate" style="color: var(--color-light-text); font-weight: 600; white-space: nowrap;">
+                    <i class="fas fa-calendar-day"></i> Đến ngày:
+                </label>
+                <input type="date" id="toDate" name="toDate" 
+                       th:value="${selectedToDate}"
+                       style="padding: 10px 15px; border: 1px solid var(--color-border); border-radius: 8px; background-color: var(--color-active-bg); color: var(--color-light-text); font-size: 14px; min-width: 150px;">
+            </div>
+            <button type="submit" style="padding: 10px 20px; background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s;">
+                <i class="fas fa-filter"></i> Lọc
+            </button>
+            <a th:href="@{/admin/stats/movies}" class="btn-reset" style="text-decoration: none; display: inline-block; padding: 10px 20px; background: linear-gradient(135deg, #6C757D 0%, #5A6268 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s;">
+                <i class="fas fa-redo"></i> Xóa bộ lọc
+            </a>
+        </form>
+    </div>
+    
+    <!-- Summary Cards -->
+    <div class="stats-grid" th:if="${topMovies != null && !#lists.isEmpty(topMovies)}">
+        <div class="stat-card" style="animation-delay: 0.1s;">
+            <div class="stat-card-header">
+                <div>
+                    <p>Tổng số phim</p>
+                    <h3 th:text="${#lists.size(topMovies)}">0</h3>
+                </div>
+                <div class="stat-card-icon">
+                    <i class="fas fa-film"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card" style="animation-delay: 0.2s;">
+            <div class="stat-card-header">
+                <div>
+
+                    <p class="revenue-label">Tổng doanh thu (VND)</p>
+                    <h3 class="revenue-large" th:attr="data-revenue=${totalRevenue != null ? totalRevenue.stripTrailingZeros().toPlainString() : '0'}">
+                        <span class="formatted-revenue">0</span>
+                    </h3>
+                </div>
+                <div class="stat-card-icon" style="background: linear-gradient(135deg, #27AE60 0%, #2ECC71 100%);">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card" style="animation-delay: 0.3s;">
+            <div class="stat-card-header">
+                <div>
+                    <p>Tổng số vé bán</p>
+                    <h3 th:text="${totalTickets != null ? totalTickets : 0}">0</h3>
+                </div>
+                <div class="stat-card-icon" style="background: linear-gradient(135deg, #3498DB 0%, #5DADE2 100%);">
+                    <i class="fas fa-ticket-alt"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card" style="animation-delay: 0.4s;">
+            <div class="stat-card-header">
+                <div>
+                    <p>Phim hàng đầu</p>
+                    <h3 style="font-size: 24px;" th:text="${topMovies[0]?.name ?: 'N/A'}">N/A</h3>
+                </div>
+                <div class="stat-card-icon" style="background: linear-gradient(135deg, #F39C12 0%, #F1C40F 100%);">
+                    <i class="fas fa-trophy"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Chart Section -->
+    <div class="chart-container" th:if="${topMovies != null && !#lists.isEmpty(topMovies)}">
+        <div class="chart-header">
+            <h3 class="chart-title">
+                <i class="fas fa-chart-bar"></i>
+                Top 10 phim có doanh thu cao nhất
+            </h3>
+        </div>
+        <div class="chart-area">
+            <canvas id="revenueChart"></canvas>
+        </div>
+    </div>
+    
+    <!-- Movies Statistics Table -->
+    <div class="table-container" th:if="${topMovies != null && !#lists.isEmpty(topMovies)}">
+        <div class="table-header">
+            <h3>
+                <i class="fas fa-list"></i>
+                Bảng xếp hạng phim
+            </h3>
+        </div>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                <tr>
+                    <th style="width: 80px;">Hạng</th>
+                    <th>Tên phim</th>
+                    <th class="text-center">Số lượng vé</th>
+                    <th class="text-center">Doanh thu (VND)</th>
+                    <th style="width: 200px;">Tỷ lệ</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="movie, iterStat : ${topMovies}" th:style="${iterStat.index < 3 ? 'background: rgba(169, 38, 247, 0.05);' : ''}">
+                    <td>
+                        <span th:if="${iterStat.index == 0}" class="rank-badge gold">
+                            <i class="fas fa-crown"></i>
+                        </span>
+                        <span th:if="${iterStat.index == 1}" class="rank-badge silver">
+                            <i class="fas fa-medal"></i>
+                        </span>
+                        <span th:if="${iterStat.index == 2}" class="rank-badge bronze">
+                            <i class="fas fa-award"></i>
+                        </span>
+                        <span th:if="${iterStat.index > 2}" class="rank-badge other" th:text="${iterStat.index + 1}">4</span>
+                    </td>
+                    <td>
+                        <div class="movie-name" th:text="${movie.name}">Tên Phim</div>
+                        <div class="movie-genres" th:if="${movie.genres != null && !#lists.isEmpty(movie.genres)}">
+                            <span th:each="genre, genreIter : ${movie.genres}" th:text="${genre.name} + (${genreIter.last} ? '' : ', ')">Thể loại</span>
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <span class="ticket-count" th:text="${movie.ticketCount}">0</span>
+                    </td>
+                    <td class="text-center">
+                        <span class="revenue-amount" th:attr="data-revenue=${movie.totalRevenue != null ? movie.totalRevenue.stripTrailingZeros().toPlainString() : '0'}">
+                            <span class="formatted-revenue">0 </span>
+                        </span>
+                    </td>
+                    <td>
+                        <div class="progress-container">
+                            <div class="progress-bar" 
+                                 th:style="'width: ' + ${movie.percentage != null ? movie.percentage : 0} + '%;'">
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div th:if="${topMovies == null || #lists.isEmpty(topMovies)}" class="empty-state">
+        <i class="fas fa-film"></i>
+        <p>Chưa có dữ liệu thống kê</p>
+    </div>
+    
+    <!-- Store chart data in a hidden element -->
+    <div id="chartDataContainer" th:attr="data-chart-json=${chartDataJson != null ? chartDataJson : '[]'}" style="display: none;"></div>
+    
+    <script th:if="${topMovies != null && !#lists.isEmpty(topMovies)}">
+        // Chart.js Configuration - Wait for Chart.js to load
+        console.log('Script started, topMovies condition met');
+        
+        // Get chart data from hidden element
+        const chartDataContainer = document.getElementById('chartDataContainer');
+        let chartDataJsonFromServer = '[]';
+        if (chartDataContainer) {
+            chartDataJsonFromServer = chartDataContainer.getAttribute('data-chart-json') || '[]';
+        }
+        console.log('Chart Data JSON from server:', chartDataJsonFromServer);
+        
+        function initChart() {
+            console.log('initChart() called');
+            // Check if Chart.js is loaded
+            if (typeof Chart === 'undefined') {
+                console.error('Chart.js is not loaded! Retrying...');
+                setTimeout(initChart, 100);
+                return;
+            }
+            console.log('Chart.js is loaded!');
+            
+            // Parse JSON data
+            let chartData = [];
+            try {
+                if (chartDataJsonFromServer && typeof chartDataJsonFromServer === 'string' && chartDataJsonFromServer.trim() !== '' && chartDataJsonFromServer !== '[]') {
+                    chartData = JSON.parse(chartDataJsonFromServer);
+                } else if (Array.isArray(chartDataJsonFromServer)) {
+                    chartData = chartDataJsonFromServer;
+                } else {
+                    chartData = [];
+                }
+            } catch (e) {
+                console.error('Error parsing chart data JSON:', e, chartDataJsonFromServer);
+                chartData = [];
+            }
+            
+            console.log('Parsed Chart Data:', chartData);
+            
+            // Prepare data arrays
+            const chartLabels = chartData.map(function(movie) {
+                if (movie && movie.name) {
+                    return movie.name.length > 20 ? movie.name.substring(0, 20) + '...' : movie.name;
+                }
+                return 'N/A';
+            });
+            
+            const chartRevenues = chartData.map(function(movie) {
+                return movie && movie.revenue ? parseFloat(movie.revenue) : 0;
+            });
+            
+            console.log('Chart Labels:', chartLabels);
+            console.log('Chart Revenues:', chartRevenues);
+            console.log('Chart.js available:', typeof Chart !== 'undefined');
+            
+            const ctx = document.getElementById('revenueChart');
+            console.log('Canvas element:', ctx);
+            
+            if (ctx && typeof Chart !== 'undefined') {
+                // Show message if no data
+                if (chartLabels.length === 0) {
+                    console.warn('No chart data available');
+                    ctx.parentElement.innerHTML = '<div style="text-align: center; padding: 40px; color: #B0B0B0;"><i class="fas fa-chart-bar" style="font-size: 48px; margin-bottom: 15px; opacity: 0.5;"></i><p>Chưa có dữ liệu để hiển thị biểu đồ</p></div>';
+                    return;
+                }
+                const revenues = chartRevenues;
+                console.log('Revenues as numbers:', revenues);
+                
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: chartLabels,
+                        datasets: [{
+                            label: 'Doanh thu (VNĐ)',
+                            data: revenues,
+                            backgroundColor: chartLabels.map((m, i) => {
+                                if (i === 0) return 'rgba(255, 215, 0, 0.8)';
+                                if (i === 1) return 'rgba(192, 192, 192, 0.8)';
+                                if (i === 2) return 'rgba(205, 127, 50, 0.8)';
+                                return 'rgba(169, 38, 247, 0.6)';
+                            }),
+                            borderColor: chartLabels.map((m, i) => {
+                                if (i === 0) return 'rgba(255, 215, 0, 1)';
+                                if (i === 1) return 'rgba(192, 192, 192, 1)';
+                                if (i === 2) return 'rgba(205, 127, 50, 1)';
+                                return 'rgba(169, 38, 247, 1)';
+                            }),
+                            borderWidth: 2,
+                            borderRadius: 8,
+                            borderSkipped: false,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(45, 20, 69, 0.95)',
+                                titleColor: '#EAEAEA',
+                                bodyColor: '#EAEAEA',
+                                borderColor: '#A926F7',
+                                borderWidth: 2,
+                                padding: 15,
+                                callbacks: {
+                                    label: function(context) {
+                                        const value = context.parsed.y;
+                                        let formatted;
+                                        if (value >= 1000000000) {
+                                            const billions = value / 1000000000;
+                                            if (billions % 1 === 0) {
+                                                formatted = billions.toFixed(0) + ' B';
+                                            } else {
+                                                const formattedNum = billions.toFixed(1);
+                                                formatted = parseFloat(formattedNum) + ' B';
+                                            }
+                                            formatted += '\nVNĐ';
+                                        } else if (value >= 1000000) {
+                                            const millions = value / 1000000;
+                                            if (millions % 1 === 0) {
+                                                formatted = millions.toFixed(0) + ' M';
+                                            } else {
+                                                const formattedNum = millions.toFixed(1);
+                                                formatted = parseFloat(formattedNum) + ' M';
+                                            }
+                                            formatted += '\nVNĐ';
+                                        } else {
+                                            formatted = new Intl.NumberFormat('vi-VN').format(value) + '\nVNĐ';
+                                        }
+                                        return 'Doanh thu: ' + formatted;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    color: '#B0B0B0',
+                                    font: {
+                                        size: 12
+                                    },
+                                    callback: function(value) {
+                                        if (value >= 1000000000) {
+                                            const billions = value / 1000000000;
+                                            if (billions % 1 === 0) {
+                                                return billions.toFixed(0) + ' B';
+                                            } else {
+                                                const formatted = billions.toFixed(1);
+                                                return parseFloat(formatted) + ' B';
+                                            }
+                                        } else if (value >= 1000000) {
+                                            const millions = value / 1000000;
+                                            if (millions % 1 === 0) {
+                                                return millions.toFixed(0) + ' M';
+                                            } else {
+                                                const formatted = millions.toFixed(1);
+                                                return parseFloat(formatted) + ' M';
+                                            }
+                                        } else {
+                                            return new Intl.NumberFormat('vi-VN').format(value);
+                                        }
+                                    }
+                                },
+                                grid: {
+                                    color: 'rgba(58, 31, 82, 0.5)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#B0B0B0',
+                                    font: {
+                                        size: 11
+                                    }
+                                },
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        },
+                        animation: {
+                            duration: 2000,
+                            easing: 'easeOutQuart'
+                        }
+                    }
+                });
+                console.log('Chart created successfully!');
+            } else {
+                console.error('Cannot create chart:', {
+                    ctx: ctx,
+                    labelsLength: chartLabels.length,
+                    chartAvailable: typeof Chart !== 'undefined'
+                });
+            }
+            
+            // Animate progress bars
+            setTimeout(() => {
+                document.querySelectorAll('.progress-bar').forEach(bar => {
+                    const width = bar.style.width;
+                    bar.style.width = '0%';
+                    setTimeout(() => {
+                        bar.style.width = width;
+                    }, 100);
+                });
+            }, 500);
+        }
+        
+        function formatCurrency(value, returnHtml = true, showUnit = true) {
+            if (!value && value !== 0) {
+                return returnHtml ? (showUnit ? '<span class="currency-amount">0</span><span class="currency-unit">VNĐ</span>' : '<span class="currency-amount">0</span>') : '0 VNĐ';
+            }
+            
+            let numValue;
+            const valueStr = value != null ? value.toString() : '0';
+            const cleaned = valueStr.replace(/[.,\s]/g, '');
+            numValue = parseFloat(cleaned);
+            
+            if (isNaN(numValue) || numValue < 0) {
+                numValue = 0;
+            }
+            
+            let amount, unit;
+            if (numValue >= 1000000000000) {
+                // Hàng nghìn tỉ (T)
+                const trillions = numValue / 1000000000000;
+                if (trillions % 1 === 0) {
+                    amount = trillions.toFixed(0) + ' T';
+                } else if (trillions >= 100) {
+                    amount = trillions.toFixed(0) + ' T';
+                } else {
+                    const formatted = trillions.toFixed(1);
+                    amount = parseFloat(formatted) + ' T';
+                }
+                unit = '';
+            } else if (numValue >= 1000000000) {
+                // Hàng tỉ (B)
+                const billions = numValue / 1000000000;
+                if (billions % 1 === 0) {
+                    amount = billions.toFixed(0) + ' B';
+                } else if (billions >= 100) {
+                    amount = billions.toFixed(0) + ' B';
+                } else {
+                    const formatted = billions.toFixed(1);
+                    amount = parseFloat(formatted) + ' B';
+                }
+                unit = '';
+            } else if (numValue >= 1000000) {
+                const millions = numValue / 1000000;
+                if (millions % 1 === 0) {
+                    amount = millions.toFixed(0) + ' M';
+                } else {
+                    const formatted = millions.toFixed(1);
+                    amount = parseFloat(formatted) + ' M';
+                }
+                unit = '';
+            } else {
+                amount = new Intl.NumberFormat('vi-VN', {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0
+                }).format(Math.floor(numValue));
+                unit = '';
+            }
+            
+            if (returnHtml) {
+                if (showUnit) {
+                    return '<span class="currency-amount">' + amount + '</span><span class="currency-unit">' + unit + '</span>';
+                } else {
+                    return '<span class="currency-amount">' + amount + '</span>';
+                }
+            } else {
+                return amount + (showUnit ? ' ' + unit : '');
+            }
+        }
+        
+        function formatAllRevenues() {
+            document.querySelectorAll('[data-revenue]').forEach(element => {
+                const revenue = element.getAttribute('data-revenue');
+                const formattedSpan = element.querySelector('.formatted-revenue');
+                if (formattedSpan && revenue) {
+                    const isTableRow = element.closest('td') !== null;
+                    const showUnit = false; // Không hiển thị VNĐ vì đã đưa lên trên
+                    
+                    const cleanedValue = revenue.toString().replace(/[.,\s]/g, '');
+                    const numValue = parseFloat(cleanedValue);
+                    
+                    console.log('Format revenue:', {
+                        original: revenue,
+                        cleaned: cleanedValue,
+                        numValue: numValue,
+                        isTableRow: isTableRow,
+                        showUnit: showUnit,
+                        shouldFormatM: numValue >= 1000000,
+                        shouldFormatB: numValue >= 1000000000
+                    });
+                    
+                    formattedSpan.innerHTML = formatCurrency(revenue, true, showUnit);
+                }
+            });
+        }
+        
+        // Initialize chart when DOM is ready and Chart.js is loaded
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() {
+                formatAllRevenues();
+                setTimeout(function() {
+                    initChart();
+                }, 100);
+            });
+        } else {
+            // DOM is already ready
+            formatAllRevenues();
+            setTimeout(function() {
+                initChart();
+            }, 100);
+        }
+    </script>
+</section>
+</html>

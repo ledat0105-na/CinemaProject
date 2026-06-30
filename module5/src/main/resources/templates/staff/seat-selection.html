@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"/>
+
+  <title>Chọn ghế</title>
+
+  <style>
+    :root {
+      --bg-main: #0b0616;
+      --bg-card: #140a2b;
+      --bg-card-2: #1c0f3a;
+
+      --purple-main: #9333ea;
+      --purple-hover: #a855f7;
+      --purple-glow: rgba(168, 85, 247, 0.45);
+
+      --border-purple: rgba(168, 85, 247, 0.25);
+      --text-muted: #b9a9e6;
+
+      --green: #4ade80;
+      --red: #ef4444;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(80% 60% at 50% 0%, #1c0f3a 0%, #0b0616 60%);
+      color: #fff;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 40px;
+    }
+
+    h1 {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 40px;
+    }
+
+    /* ===== LEFT ===== */
+    .screen-section {
+      background: linear-gradient(180deg, var(--bg-card-2), var(--bg-card));
+      border-radius: 14px;
+      padding: 40px;
+      border: 1px solid var(--border-purple);
+    }
+
+    .screen-label {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      letter-spacing: 2px;
+      margin-bottom: 30px;
+    }
+
+    .screen {
+      width: 80%;
+      height: 4px;
+      background: linear-gradient(to bottom, var(--purple-main), transparent);
+      margin: 0 auto 40px;
+      border-radius: 50%;
+      box-shadow: 0 2px 25px var(--purple-glow);
+    }
+
+    .seats-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .seat-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .row-label {
+      width: 30px;
+      text-align: center;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .seat {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border-purple);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      color: white;
+      transition: all 0.2s ease;
+      background: #0b0616;
+    }
+
+    .seat.available:hover {
+      background: #1c0f3a;
+      transform: scale(1.08);
+    }
+
+    .seat.vip,
+    .seat.couple,
+    .seat.premium {
+      background: #2a124f;
+      border-color: var(--purple-main);
+    }
+
+    .seat.vip:hover {
+      background: var(--purple-main);
+      box-shadow: 0 0 12px var(--purple-glow);
+    }
+
+    .seat.selected {
+      background: var(--green);
+      border-color: #22c55e;
+      transform: scale(1.1);
+      color: #052e16;
+    }
+
+    .seat.booked {
+      background: var(--red);
+      border-color: #b91c1c;
+      cursor: not-allowed;
+      opacity: 0.8;
+    }
+
+    /* ===== LEGEND ===== */
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-top: 30px;
+      padding-top: 30px;
+      border-top: 1px solid var(--border-purple);
+      font-size: 13px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+    }
+
+    .legend-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+    }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      background: linear-gradient(180deg, var(--bg-card-2), var(--bg-card));
+      border-radius: 14px;
+      padding: 30px;
+      border: 1px solid var(--border-purple);
+      height: fit-content;
+      position: sticky;
+      top: 20px;
+    }
+
+    .poster-container {
+      background: #0b0616;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 25px;
+      border: 1px solid var(--border-purple);
+    }
+
+    .poster {
+      width: 100%;
+      height: 400px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .info-section h2 {
+      font-size: 18px;
+      margin-bottom: 20px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+
+    .info-label {
+      color: var(--text-muted);
+    }
+
+    .info-value {
+      font-weight: 600;
+    }
+
+    .selected-seats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .seat-tag {
+      background: rgba(168, 85, 247, 0.15);
+      color: var(--purple-main);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .total-section {
+      margin-top: 25px;
+      padding-top: 25px;
+      border-top: 1px solid var(--border-purple);
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .total-amount {
+      color: var(--purple-main);
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    .continue-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--purple-main), var(--purple-hover));
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: all .25s ease;
+    }
+
+    .continue-btn:hover {
+      box-shadow: 0 0 25px var(--purple-glow);
+      transform: translateY(-2px);
+    }
+
+    .continue-btn:disabled {
+      background: #3f3f46;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    @media (max-width: 1024px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: relative;
+        top: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Chọn ghế</h1>
+    <p class="subtitle">Chọn ghế mong muốn cho suất chiếu dưới đây.</p>
+  </header>
+
+  <div class="main-content">
+    <!-- Phần chọn ghế -->
+    <div class="screen-section">
+      <div class="screen-label">MÀN HÌNH</div>
+      <div class="screen"></div>
+
+      <div class="seats-container">
+        <div th:each="row : ${rows}" class="seat-row">
+          <div class="row-label" th:text="${row}">A</div>
+
+          <button th:each="seat : ${seatsByRow.get(row)}"
+                  class="seat"
+                  th:classappend="${
+                            seat.status == 'booked'
+                            ? ' booked'
+                            : (
+                                #strings.containsIgnoreCase(seat.seatTypeName, 'VIP')
+                                or #strings.containsIgnoreCase(seat.seatTypeName, 'Couple')
+                                or #strings.containsIgnoreCase(seat.seatTypeName, 'Premium')
+                              )
+                            ? ' vip'
+                            : ' available'
+                          }"
+                  th:attr="data-seat-id=${seat.id},
+                 data-seat-code=${seat.seatCode},
+                 data-seat-price=${seat.seatPrice},
+                 data-seat-type=${seat.seatTypeName},
+                 data-seat-status=${seat.status}"
+                  th:disabled="${seat.status == 'booked'}"
+                  th:text="${seat.seatCode}">
+            A1
+          </button>
+
+
+          <div class="row-label" th:text="${row}">A</div>
+        </div>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-box" style="background: #4a5568; border: 2px solid #5a6678;"></div>
+          <span>Ghế thường</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-box" style="background: #2c5282; border: 2px solid #3b6ba8;"></div>
+          <span>Ghế đặc biệt</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-box" style="background: #48bb78; border: 2px solid #38a169;"></div>
+          <span>Đang chọn</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-box" style="background: #e53e3e; border: 2px solid #c53030;"></div>
+          <span>Đã bán</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar thông tin -->
+    <div class="sidebar">
+      <div class="poster-container">
+        <img th:src="${showtime.posterUrl}"
+             alt="Movie Poster"
+             class="poster"
+             onerror="this.src='https://picsum.photos/300/450'">
+      </div>
+
+      <div class="info-section">
+        <h2>Thông Tin Vé</h2>
+
+        <div class="info-row">
+          <span class="info-label">Rạp:</span>
+          <span class="info-value" th:text="${showtime.room?.cinema?.name}">CGV</span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-label">Phòng:</span>
+          <span class="info-value" th:text="${showtime.room?.name}">Room 1</span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-label">Phim:</span>
+          <span class="info-value" th:text="${showtime.movieTitle}">Movie Title</span>
+        </div>
+
+        <div class="info-row" th:if="${showtime.formatName}">
+          <span class="info-label">Định dạng:</span>
+          <span class="info-value" th:text="${showtime.formatName}">2D</span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-label">Ngày:</span>
+          <span class="info-value" th:text="${#temporals.format(showtime.startTime, 'dd/MM/yyyy')}">22/11/2025</span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-label">Thời gian:</span>
+          <span class="info-value">
+                            <span th:text="${#temporals.format(showtime.startTime, 'HH:mm')}">19:40</span> -
+                            <span th:text="${#temporals.format(showtime.endTime, 'HH:mm')}">21:23</span>
+                        </span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-label">Ghế:</span>
+          <div class="selected-seats" id="selectedSeatsDisplay">
+            <span class="info-value">Chưa chọn</span>
+          </div>
+        </div>
+
+        <div class="info-row">
+          <span class="info-label">Số vé:</span>
+          <span class="info-value" id="ticketCount">0</span>
+        </div>
+      </div>
+
+      <div class="total-section">
+        <div class="total-row">
+          <span>Tổng tiền:</span>
+          <span class="total-amount" id="totalAmount">0 VND</span>
+        </div>
+      </div>
+
+      <button class="continue-btn" id="continueBtn" disabled>Tiếp tục</button>
+    </div>
+  </div>
+</div>
+
+<script th:inline="javascript">
+  /* ====== DATA TỪ BACKEND ====== */
+  const showtimeId = /*[[${showtime.id}]]*/ 0;
+
+  /* ====== STATE ====== */
+  let selectedSeats = [];
+
+  /* ====== SELECT SEAT ====== */
+  const seatButtons = document.querySelectorAll('.seat:not(.booked)');
+
+  seatButtons.forEach(button => {
+    button.addEventListener('click', function () {
+
+      const seatId   = parseInt(this.dataset.seatId);
+      const seatCode = this.dataset.seatCode;
+      const seatPrice = parseFloat(this.dataset.seatPrice || 0);
+      const seatType = this.dataset.seatType;
+
+      if (this.classList.contains('selected')) {
+        // ❌ Bỏ chọn
+        this.classList.remove('selected');
+        selectedSeats = selectedSeats.filter(s => s.id !== seatId);
+      } else {
+        // ✅ Chọn
+        this.classList.add('selected');
+        selectedSeats.push({
+          id: seatId,
+          code: seatCode,
+          price: seatPrice,
+          type: seatType
+        });
+      }
+
+      updateBookingInfo();
+    });
+  });
+
+  /* ====== UPDATE SIDEBAR ====== */
+  function updateBookingInfo() {
+    const ticketCountEl = document.getElementById('ticketCount');
+    const totalAmountEl = document.getElementById('totalAmount');
+    const selectedSeatsDisplay = document.getElementById('selectedSeatsDisplay');
+    const continueBtn = document.getElementById('continueBtn');
+
+    // 🎟 Số vé
+    ticketCountEl.textContent = selectedSeats.length;
+
+    // 💰 Tổng tiền
+    const total = selectedSeats.reduce((sum, seat) => sum + seat.price, 0);
+    totalAmountEl.textContent = formatCurrency(total);
+
+    // 💺 Ghế đã chọn
+    if (selectedSeats.length === 0) {
+      selectedSeatsDisplay.innerHTML =
+              '<span class="info-value">Chưa chọn</span>';
+      continueBtn.disabled = true;
+    } else {
+      selectedSeatsDisplay.innerHTML = selectedSeats
+              .map(seat => `<span class="seat-tag">${seat.code}</span>`)
+              .join('');
+      continueBtn.disabled = false;
+    }
+  }
+
+  /* ====== FORMAT TIỀN ====== */
+  function formatCurrency(amount) {
+    return new Intl.NumberFormat('vi-VN', {
+      style: 'currency',
+      currency: 'VND'
+    }).format(amount);
+  }
+
+  /* ====== CHUYỂN SANG TRANG THANH TOÁN ====== */
+  document.getElementById('continueBtn').addEventListener('click', () => {
+
+    if (selectedSeats.length === 0) {
+      alert('Vui lòng chọn ít nhất 1 ghế!');
+      return;
+    }
+
+    // 👉 GỬI SEAT ID (INTEGER) CHO BACKEND
+    const seatIds = selectedSeats.map(seat => seat.id);
+
+    // let url = `/staff/booking/payment?showtimeId=${showtimeId}`;
+    // seatIds.forEach(id => {
+    //   url += `&seatIds=${id}`;
+    // });
+    let url = `/staff/booking/payment?showtimeId=${showtimeId}&seatIds=${seatIds.join(",")}`;
+
+    // 🚀 Redirect
+    window.location.href = url;
+  });
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const userMenuButton = document.getElementById('userMenuButton');
+    const userDropdown   = document.getElementById('userDropdown');
+
+    if (userMenuButton && userDropdown) {
+      userMenuButton.addEventListener('click', function (e) {
+        e.stopPropagation();
+        userDropdown.classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!userMenuButton.contains(e.target) && !userDropdown.contains(e.target)) {
+          userDropdown.classList.add('hidden');
+        }
+      });
+    }
+  });
+</script>
+</body>
+</html>

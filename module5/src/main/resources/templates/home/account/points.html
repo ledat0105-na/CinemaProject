@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<!--<html lang="vi" xmlns:th="http://www.thymeleaf.org" class="dark">-->
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch sử sử dụng điểm - CinemaGo</title>
+
+    <!-- CSRF -->
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,0" rel="stylesheet">
+
+    <style>
+        select.no-native-arrow {
+            -webkit-appearance: none; /* Safari/Chrome */
+            -moz-appearance: none;    /* Firefox */
+            appearance: none;         /* Standard */
+            background-image: none !important;
+        }
+        select.no-native-arrow::-ms-expand { display: none; } /* old Edge/IE */
+    </style>
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary:"#a413ec",
+                        "app-bg":"#1c1022",     // background đồng nhất
+                        "panel":"#2a1833",
+                        "panel-2":"#24112f"
+                    },
+                    fontFamily: { display:["Be Vietnam Pro","sans-serif"] }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-app-bg font-display text-gray-200 min-h-screen flex flex-col">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow px-4 lg:px-8 py-10">
+    <!-- Chiều ngang chuẩn chung -->
+    <div class="mx-auto w-full max-w-6xl">
+        <div class="w-full flex flex-col lg:flex-row gap-6 items-start">
+
+            <!-- Sidebar -->
+            <div th:replace="~{fragments/account_sidebar :: accountSidebar('points')}"></div>
+
+            <!-- MAIN -->
+            <section class="flex-1 w-full">
+                <div class="rounded-2xl border border-white/10 overflow-hidden bg-panel shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
+
+                    <!-- Header -->
+                    <div class="px-5 py-4 border-b border-white/10 bg-white/[0.02] flex items-center justify-between gap-4">
+                        <div class="font-semibold flex items-center gap-2 text-[15px]">
+                            <span class="material-symbols-outlined text-[18px]">loyalty</span>
+                            Lịch sử sử dụng điểm
+                        </div>
+
+                        <div class="text-xs text-gray-400">
+                            Tổng điểm hiện tại:
+                            <span class="text-gray-100 font-semibold" th:text="${navPoint}">0</span>
+                        </div>
+                    </div>
+
+                    <!-- NOTE: 1 hàng riêng -->
+                    <div class="px-5 py-3 border-b border-white/10">
+                        <div class="flex items-center gap-2 text-sm text-gray-300">
+                            <span class="material-symbols-outlined text-base text-gray-400">info</span>
+                            <span>Điểm được cộng khi đặt vé và trừ khi sử dụng ưu đãi.</span>
+                        </div>
+                    </div>
+
+                    <!-- Filters (căn phải) -->
+                    <div class="px-5 py-4 border-b border-white/10">
+                        <div class="flex justify-end">
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+
+                                <!-- Type -->
+                                <div class="relative">
+                                    <select id="pointTypeFilter"
+                                            class="no-native-arrow peer h-10 w-44 rounded-xl
+                                                   bg-panel-2 border border-white/10
+                                                   pl-3 pr-9 text-sm text-gray-100
+                                                   focus:border-primary focus:ring-2 focus:ring-primary/40
+                                                   hover:bg-panel-2/90 transition">
+                                    <option value="" th:selected="${type == null}">Tất cả</option>
+                                        <option value="EARN" th:selected="${type != null and type.name() == 'EARN'}">Cộng điểm</option>
+                                        <option value="REDEEM" th:selected="${type != null and type.name() == 'REDEEM'}">Trừ điểm</option>
+                                    </select>
+                                    <span class="pointer-events-none absolute inset-y-0 right-2 flex items-center text-gray-400 peer-focus:text-primary transition">
+                                        <span class="material-symbols-outlined text-lg">expand_more</span>
+                                    </span>
+                                </div>
+
+                                <!-- Date range -->
+                                <div class="flex items-center gap-2">
+                                    <input id="fromDate" type="date" th:value="${from}"
+                                           class="h-10 w-[170px] rounded-xl bg-panel-2 border border-white/10
+                                                  px-3 text-sm text-gray-100
+                                                  focus:border-primary focus:ring-2 focus:ring-primary/40
+                                                  hover:bg-panel-2/90 transition"/>
+                                    <span class="text-xs text-gray-500">→</span>
+                                    <input id="toDate" type="date" th:value="${to}"
+                                           class="h-10 w-[170px] rounded-xl bg-panel-2 border border-white/10
+                                                  px-3 text-sm text-gray-100
+                                                  focus:border-primary focus:ring-2 focus:ring-primary/40
+                                                  hover:bg-panel-2/90 transition"/>
+                                </div>
+
+                                <button id="applyFilters"
+                                        class="h-10 rounded-xl bg-primary/90 px-4 text-sm font-semibold text-white
+                                               hover:bg-primary transition shadow-[0_10px_25px_rgba(164,19,236,0.22)]">
+                                    Lọc
+                                </button>
+
+                                <button id="clearFilters"
+                                        class="h-10 rounded-xl border border-white/10 px-3 text-sm text-gray-200
+                                               hover:bg-white/5 transition">
+                                    Xóa lọc
+                                </button>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Table -->
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full text-sm">
+                            <thead class="bg-white/[0.04] text-gray-300">
+                            <tr>
+                                <th class="text-left px-5 py-3 font-semibold">Thời gian</th>
+                                <th class="text-left px-5 py-3 font-semibold">Loại</th>
+                                <th class="text-left px-5 py-3 font-semibold">Điểm</th>
+                                <th class="text-left px-5 py-3 font-semibold">Mô tả</th>
+                            </tr>
+                            </thead>
+
+                            <tbody class="divide-y divide-white/10">
+                            <tr th:if="${#lists.isEmpty(pointHistories)}">
+                                <td class="px-5 py-6 text-gray-400" colspan="4">Chưa có lịch sử điểm.</td>
+                            </tr>
+
+                            <tr th:each="p : ${pointHistories}" class="hover:bg-white/[0.03] transition">
+                                <td class="px-5 py-4 text-gray-100"
+                                    th:text="${#temporals.format(p.createdAt, 'dd/MM/yyyy HH:mm')}">
+                                    25/12/2025 19:40
+                                </td>
+
+                                <td class="px-5 py-4">
+                                    <span class="inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-semibold border"
+                                          th:classappend="${p.type.name() == 'EARN'
+                                              ? ' bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
+                                              : ' bg-red-500/10 border-red-500/30 text-red-200'}"
+                                          th:text="${p.type.name() == 'EARN' ? 'Cộng điểm' : 'Trừ điểm'}">
+                                        Cộng điểm
+                                    </span>
+                                </td>
+
+                                <td class="px-5 py-4 font-semibold"
+                                    th:classappend="${p.type.name() == 'EARN' ? ' text-emerald-300' : ' text-red-300'}"
+                                    th:text="${p.type.name() == 'EARN' ? '+' + p.pointsAmount : '-' + p.pointsAmount}">
+                                    +100
+                                </td>
+
+                                <td class="px-5 py-4 text-gray-300" th:text="${p.description}">
+                                    Tích điểm đơn hàng #1
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Footer -->
+                    <div th:if="${pageData != null}"
+                         class="px-5 py-4 border-t border-white/10 bg-white/[0.02]
+            flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+
+                        <!-- range -->
+                        <div class="text-xs text-gray-400">
+        <span th:if="${pageData.totalElements > 0}"
+              th:text="${(pageData.number * pageData.size) + 1} + '–' + ${(pageData.number * pageData.size) + pageData.numberOfElements} + ' / ' + ${pageData.totalElements}">
+            1–15 / 120
+        </span>
+                            <span th:if="${pageData.totalElements == 0}">0 / 0</span>
+                        </div>
+
+                        <!-- paginator (LUÔN HIỆN) -->
+                        <div class="flex items-center gap-2 flex-wrap md:flex-nowrap justify-end">
+
+                            <!-- Prev -->
+                            <a th:if="${pageData.hasPrevious()}"
+                               th:href="@{/account/points(page=${pageData.number-1},size=15,type=${type},from=${from},to=${to})}"
+                               class="h-9 px-3 rounded-xl border border-white/10 hover:bg-white/5 text-sm flex items-center gap-1 transition">
+                                <span class="material-symbols-outlined text-base">chevron_left</span>
+                                Trước
+                            </a>
+                            <span th:if="${!pageData.hasPrevious()}"
+                                  class="h-9 px-3 rounded-xl border border-white/10 text-sm text-gray-500 flex items-center gap-1 opacity-60 cursor-not-allowed">
+            <span class="material-symbols-outlined text-base">chevron_left</span>
+            Trước
+        </span>
+
+                            <!-- Pages -->
+                            <div class="flex items-center gap-1">
+                                <th:block th:with="
+                                    current=${pageData.number},
+                                    total=${pageData.totalPages},
+                                    start=${T(java.lang.Math).max(0, current-2)},
+                                    end=${T(java.lang.Math).min(total-1, current+2)}">
+
+                                    <!-- First -->
+                                    <a th:href="@{/account/points(page=0,size=15,type=${type},from=${from},to=${to})}"
+                                       th:class="${current == 0 ? 'bg-primary text-white border-primary' : 'border-white/10 hover:bg-white/5'}"
+                                       class="h-9 min-w-9 px-3 rounded-xl border text-sm flex items-center justify-center transition">
+                                        1
+                                    </a>
+
+                                    <span th:if="${start > 1}" class="h-9 px-2 text-gray-400 flex items-center">…</span>
+
+                                    <!-- Middle -->
+                                    <th:block th:each="i : ${#numbers.sequence(start, end)}">
+                                        <th:block th:if="${i != 0 and i != total-1}">
+                                            <a th:href="@{/account/points(page=${i},size=15,type=${type},from=${from},to=${to})}"
+                                               th:class="${current == i ? 'bg-primary text-white border-primary' : 'border-white/10 hover:bg-white/5'}"
+                                               class="h-9 min-w-9 px-3 rounded-xl border text-sm flex items-center justify-center transition"
+                                               th:text="${i+1}">
+                                                2
+                                            </a>
+                                        </th:block>
+                                    </th:block>
+
+                                    <span th:if="${end < total-2}" class="h-9 px-2 text-gray-400 flex items-center">…</span>
+
+                                    <!-- Last -->
+                                    <a th:if="${total > 1}"
+                                       th:href="@{/account/points(page=${total-1},size=15,type=${type},from=${from},to=${to})}"
+                                       th:class="${current == total-1 ? 'bg-primary text-white border-primary' : 'border-white/10 hover:bg-white/5'}"
+                                       class="h-9 min-w-9 px-3 rounded-xl border text-sm flex items-center justify-center transition"
+                                       th:text="${total}">
+                                        12
+                                    </a>
+                                </th:block>
+                            </div>
+
+                            <!-- Next -->
+                            <a th:if="${pageData.hasNext()}"
+                               th:href="@{/account/points(page=${pageData.number+1},size=15,type=${type},from=${from},to=${to})}"
+                               class="h-9 px-3 rounded-xl border border-white/10 hover:bg-white/5 text-sm flex items-center gap-1 transition">
+                                Sau
+                                <span class="material-symbols-outlined text-base">chevron_right</span>
+                            </a>
+                            <span th:if="${!pageData.hasNext()}"
+                                  class="h-9 px-3 rounded-xl border border-white/10 text-sm text-gray-500 flex items-center gap-1 opacity-60 cursor-not-allowed">
+            Sau
+            <span class="material-symbols-outlined text-base">chevron_right</span>
+        </span>
+
+                        </div>
+                    </div>
+
+
+                </div>
+            </section>
+
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments/account_scripts :: accountCommonScripts}"></th:block>
+<script>
+    const typeFilter = document.getElementById('pointTypeFilter');
+    const fromDateInput = document.getElementById('fromDate');
+    const toDateInput = document.getElementById('toDate');
+    const applyBtn = document.getElementById('applyFilters');
+    const clearBtn = document.getElementById('clearFilters');
+
+    const DEFAULT_SIZE = 15;
+
+    function buildUrl(page = 0) {
+        const params = new URLSearchParams();
+
+        const type = typeFilter?.value?.trim();
+        const from = fromDateInput?.value?.trim();
+        const to = toDateInput?.value?.trim();
+
+        if (type) params.set('type', type);
+        if (from) params.set('from', from);
+        if (to) params.set('to', to);
+
+        params.set('size', String(DEFAULT_SIZE));
+        params.set('page', String(page));
+
+        return '/account/points?' + params.toString();
+    }
+
+    function applyFilters() {
+        const from = fromDateInput?.value ? new Date(fromDateInput.value) : null;
+        const to = toDateInput?.value ? new Date(toDateInput.value) : null;
+
+        if (from && to && from > to) {
+            alert('Ngày bắt đầu không được lớn hơn ngày kết thúc.');
+            return;
+        }
+        window.location.href = buildUrl(0);
+    }
+
+    applyBtn?.addEventListener('click', applyFilters);
+
+    clearBtn?.addEventListener('click', () => {
+        window.location.href = '/account/points?page=0&size=' + DEFAULT_SIZE;
+    });
+</script>
+<script>
+    const userMenuButton = document.getElementById('userMenuButton');
+    const userDropdown   = document.getElementById('userDropdown');
+
+    userMenuButton?.addEventListener('click', () => {
+        userDropdown.classList.toggle('hidden');
+    });
+
+    // Đóng dropdown khi click bên ngoài
+    document.addEventListener('click', (e) => {
+        if (!userMenuButton?.contains(e.target) && !userDropdown?.contains(e.target)) {
+            userDropdown.classList.add('hidden');
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Ký - CinemaGo</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,0" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#a413ec",
+                        "background-light": "#f7f6f8",
+                        "background-dark": "#1c1022",
+                    },
+                    fontFamily: {
+                        display: ["Be Vietnam Pro", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-dark font-display text-gray-200 min-h-screen flex flex-col">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-3xl bg-[#2a1833] p-8 rounded-xl shadow-lg border border-white/10">
+        <h1 class="text-3xl font-bold text-center mb-2">Tạo tài khoản</h1>
+
+        <!-- th:object bind với UserDTO -->
+        <form th:action="@{/register}" th:object="${userRequest}" method="post"
+              class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <!-- Cột 1 -->
+            <div class="space-y-4">
+                <!-- Username -->
+                <div>
+                    <label class="block text-sm font-medium mb-1">Tài khoản <span class="text-red-500">*</span></label>
+                    <input type="text"
+                           th:field="*{username}"
+                           placeholder="Tên tài khoản"
+                           class="w-full rounded-lg bg-[#1c1022] border border-white/10 px-4 py-2 focus:border-primary focus:ring-1 focus:ring-primary"/>
+                    <p th:if="${#fields.hasErrors('username')}"
+                       th:text="${#fields.errors('username')[0]}"
+                       class="text-red-500 text-sm mt-1 min-h-5"></p>
+                    <p th:if="${!#fields.hasErrors('username')}"
+                       class="min-h-5"></p>
+                </div>
+
+                <!-- Password -->
+                <div>
+                    <label class="block text-sm font-medium mb-1">Mật khẩu <span class="text-red-500">*</span></label>
+                    <input type="password"
+                           th:field="*{password}"
+                           placeholder="Mật khẩu"
+                           class="w-full rounded-lg bg-[#1c1022] border border-white/10 px-4 py-2 focus:border-primary focus:ring-1 focus:ring-primary"/>
+                    <p th:if="${#fields.hasErrors('password')}"
+                       th:text="${#fields.errors('password')[0]}"
+                       class="text-red-500 text-sm mt-1min-h-5"></p>
+                    <p th:if="${!#fields.hasErrors('password')}"
+                       class="min-h-5"></p>
+                </div>
+
+                <!-- Confirm password -->
+                <div>
+                    <label class="block text-sm font-medium mb-1">Nhập lại mật khẩu <span class="text-red-500">*</span></label>
+                    <input type="password"
+                           th:field="*{confirmPassword}"
+                           placeholder="Nhập lại mật khẩu"
+                           class="w-full rounded-lg bg-[#1c1022] border border-white/10 px-4 py-2 focus:border-primary focus:ring-1 focus:ring-primary"/>
+                    <p th:if="${#fields.hasErrors('confirmPassword')}"
+                       th:text="${#fields.errors('confirmPassword')[0]}"
+                       class="text-red-500 text-sm mt-1 min-h-5"></p>
+                    <p th:if="${!#fields.hasErrors('confirmPassword')}"
+                       class="min-h-5"></p>
+                </div>
+
+                <!-- Full name -->
+                <div>
+                    <label class="block text-sm font-medium mb-1">Họ và tên <span class="text-red-500">*</span></label>
+                    <input type="text"
+                           th:field="*{fullName}"
+                           placeholder="Họ và tên"
+                           class="w-full rounded-lg bg-[#1c1022] border border-white/10 px-4 py-2 focus:border-primary focus:ring-1 focus:ring-primary"/>
+                    <p th:if="${#fields.hasErrors('fullName')}"
+                       th:text="${#fields.errors('fullName')[0]}"
+                       class="text-red-500 text-sm mt-1 min-h-5"></p>
+                    <p th:if="${!#fields.hasErrors('fullName')}"
+                       class="min-h-5"></p>
+                </div>
+
+                <!-- Birth date -->
+                <div>
+                    <label class="block text-sm font-medium mb-1">Ngày sinh <span class="text-red-500">*</span></label>
+                    <input type="date"
+                           th:field="*{birthDate}"
+                           class="w-full rounded-lg bg-[#1c1022] border border-white/10 px-4 py-2 focus:border-primary focus:ring-1 focus:ring-primary"/>
+                    <p th:if="${#fields.hasErrors('birthDate')}"
+                       th:text="${#fields.errors('birthDate')[0]}"
+                       class="text-red-500 text-sm mt-1 min-h-5"></p>
+                    <p th:if="${!#fields.hasErrors('birthDate')}"
+                       class="min-h-5"></p>
+                </div>
+            </div>
+
+            <!-- Cột 2 -->
+            <div class="space-y-4">
+                <!-- Gender -->
+                <div>
+                    <label class="block text-sm font-medium mb-1">Giới tính <span class="text-red-500">*</span></label>
+                    <select th:field="*{gender}"
+                            class="w-full rounded-lg bg-[#1c1022] border border-white/10 px-4 py-2 focus:border-primary focus:ring-1 focus:ring-primary">
+                        <option value="" disabled
+                                th:selected="${gender == null}">Chọn giới tính</option>
+                        <option value="MALE">Nam</option>
+                        <option value="FEMALE">Nữ</option>
+                        <option value="OTHER">Khác</option>
+                    </select>
+                    <p th:if="${#fields.hasErrors('gender')}"
+                       th:text="${#fields.errors('gender')[0]}"
+                       class="text-red-500 text-sm mt-1 min-h-5"></p>
+                    <p th:if="${!#fields.hasErrors('gender')}"
+                       class="min-h-5"></p>
+                </div>
+
+                <!-- Email -->
+                <div>
+                    <label class="block text-sm font-medium mb-1">Email <span class="text-red-500">*</span></label>
+                    <input type="email"
+                           th:field="*{email}"
+                           placeholder="Email"
+                           class="w-full rounded-lg bg-[#1c1022] border border-white/10 px-4 py-2 focus:border-primary focus:ring-1 focus:ring-primary"/>
+                    <p th:if="${#fields.hasErrors('email')}"
+                       th:text="${#fields.errors('email')[0]}"
+                       class="text-red-500 text-sm mt-1 min-h-5"></p>
+                    <p th:if="${!#fields.hasErrors('email')}"
+                       class="min-h-5"></p>
+                </div>
+
+                <!-- Phone -->
+                <div>
+                    <label class="block text-sm font-medium mb-1">Số điện thoại <span class="text-red-500">*</span></label>
+                    <input type="text"
+                           th:field="*{phone}"
+                           placeholder="Số điện thoại"
+                           class="w-full rounded-lg bg-[#1c1022] border border-white/10 px-4 py-2 focus:border-primary focus:ring-1 focus:ring-primary"/>
+                    <p th:if="${#fields.hasErrors('phone')}"
+                       th:text="${#fields.errors('phone')[0]}"
+                       class="text-red-500 text-sm mt-1 min-h-5"></p>
+                    <p th:if="${!#fields.hasErrors('phone')}"
+                       class="min-h-5"></p>
+                </div>
+
+                <!-- Address -->
+                <div>
+                    <label class="block text-sm font-medium mb-1">Địa chỉ</label>
+                    <input type="text"
+                           th:field="*{address}"
+                           placeholder="Địa chỉ"
+                           class="w-full rounded-lg bg-[#1c1022] border border-white/10 px-4 py-2 focus:border-primary focus:ring-1 focus:ring-primary"/>
+                    <p th:if="${#fields.hasErrors('address')}"
+                       th:text="${#fields.errors('address')[0]}"
+                       class="text-red-500 text-sm mt-1 min-h-5"></p>
+                    <p th:if="${!#fields.hasErrors('address')}"
+                       class="min-h-5"></p>
+                </div>
+            </div>
+
+            <!-- Nút submit span cả hai cột -->
+            <div class="md:col-span-2">
+                <button type="submit"
+                        class="w-full py-2 bg-primary rounded-lg font-bold hover:bg-primary/90 transition-colors">
+                    Đăng ký
+                </button>
+            </div>
+        </form>
+
+        <p class="text-center text-sm text-gray-400 mt-4">
+            Đã có tài khoản?
+            <a th:href="@{/login}" class="text-primary font-medium hover:underline">Đăng nhập</a>
+        </p>
+    </div>
+</main>
+
+</body>
+</html>

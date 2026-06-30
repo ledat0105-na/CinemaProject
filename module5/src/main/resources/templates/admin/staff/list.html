@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý nhân viên</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --color-primary-bg: #1A092D;
+            --color-secondary-bg: #220B38;
+            --color-tertiary-bg: #2D1445;
+            --color-accent: #A926F7;
+            --color-text: #E0E0E0;
+            --color-text-muted: #999999;
+            --color-border: #3A1F52;
+            --color-success: #4CAF50;
+            --color-danger: #f44336;
+            --color-warning: #ff9800;
+            --color-info: #2196F3;
+        }
+
+        .content-section {
+            padding: 30px;
+            background-color: var(--color-primary-bg) !important;
+        }
+
+        /* Top bar - giữ nguyên cũ, margin đủ lớn */
+        .top-bar {
+            margin-bottom: 40px;
+        }
+
+        .search-container {
+            position: relative;
+            flex: 1;
+            min-width: 300px;
+            max-width: 700px;
+        }
+
+        .search-input {
+            width: 100%;
+            height: 56px;
+            padding: 0 70px 0 24px;
+            font-size: 1.05rem;
+            font-weight: 500;
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            background-color: var(--color-tertiary-bg);
+            color: var(--color-text);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-input::placeholder {
+            color: var(--color-text-muted);
+        }
+
+        .search-input:focus {
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 4px rgba(169, 38, 247, 0.25);
+            background-color: var(--color-secondary-bg);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--color-accent);
+            color: white;
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+
+        .search-btn:hover {
+            background: #9620d6;
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .clear-search {
+            position: absolute;
+            right: 64px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--color-text-muted);
+            font-size: 18px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: none;
+        }
+
+        .clear-search:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--color-text);
+        }
+
+        .clear-search.show {
+            display: block;
+        }
+
+        .btn-primary {
+            background-color: var(--color-accent);
+            border: none;
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(169, 38, 247, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #9620d6;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(169, 38, 247, 0.6);
+        }
+
+        /* Table đồng bộ với promotion */
+        .table-wrapper {
+            background-color: rgba(26, 9, 45, 0.55);
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+            padding: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .table-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+            color: var(--color-text-muted);
+        }
+
+        .table-heading h3 {
+            color: var(--color-text);
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .table-heading span {
+            font-size: 14px;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #2D1445 0%, #3A1F52 100%);
+        }
+
+        th {
+            padding: 15px;
+            text-align: center;
+            color: var(--color-accent);
+            font-weight: bold;
+            border: 1px solid var(--color-border);
+        }
+
+        td {
+            padding: 15px;
+            border: 1px solid var(--color-border);
+            color: var(--color-text);
+            text-align: center;
+        }
+
+        tbody tr:hover {
+            background-color: var(--color-secondary-bg);
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: rgba(45, 20, 69, 0.5);
+        }
+
+        .avatar-thumb {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--color-accent);
+            flex-shrink: 0; /* cố định kích thước avatar */
+        }
+
+        /* Actions đồng bộ với promotion */
+        .actions {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .actions .btn-action {
+            padding: 8px 12px;
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            background-color: #7B1FA2;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .actions .btn-action:hover {
+            background-color: #6A1B9A;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(123, 31, 162, 0.4);
+        }
+
+        .actions .btn-action i {
+            font-size: 14px;
+        }
+
+        /* Empty state, pagination, toast, modal giữ nguyên */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--color-text-muted);
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .pagination {
+            gap: 10px;
+            margin-top: 40px;
+        }
+
+        .pagination .page-item .page-link {
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 10px;
+            border: 1px solid #4a3a66;
+            background: linear-gradient(135deg, #2a1b3d, #1f1433);
+            color: #d4c8ff;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pagination .page-item .page-link:hover {
+            background: linear-gradient(135deg, #6a4df5, #8b6bff);
+            color: #fff;
+            border-color: #8b6bff;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(139, 107, 255, 0.5);
+        }
+
+        .pagination .page-link {
+            padding: 10px 20px;
+            font-weight: 600;
+            background: rgba(42, 27, 61, 0.6);
+            border: 1px solid #4a3a66;
+            color: #d4c8ff;
+            border-radius: 12px !important;
+            transition: all 0.3s ease;
+        }
+
+        .pagination .page-link:hover {
+            background: var(--color-accent);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(169, 38, 247, 0.4);
+        }
+
+        .pagination .disabled .page-link {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 1080;
+        }
+
+        #successToast {
+            min-width: 320px;
+            max-width: 400px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 16px;
+            border: none;
+            box-shadow: 0 12px 30px rgba(16, 185, 129, 0.4);
+        }
+
+        #successToast .toast-body {
+            font-size: 1.05rem;
+            font-weight: 500;
+            padding: 16px 20px;
+        }
+
+        .modal-content {
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 20px 30px;
+        }
+
+        .modal-body {
+            background: linear-gradient(135deg, #1A092D, #220B38);
+        }
+
+        .form-control[readonly] {
+            opacity: 0.9;
+            cursor: default;
+        }
+
+        .badge {
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+<div th:replace="~{admin/layout :: layout(
+        content = ~{this :: content},
+        pageTitle = 'Quản lý nhân viên',
+        activeMenu = 'staffs'
+    )}">
+    <div th:fragment="content">
+        <!-- Top bar -->
+        <div class="top-bar d-flex justify-content-between align-items-center gap-4">
+            <div class="flex-grow-1" style="max-width: 700px;">
+                <div class="search-container">
+                    <form th:action="@{/admin/staffs}" method="get" id="searchForm" class="position-relative">
+                        <input type="text"
+                               name="search"
+                               th:value="${param.search}"
+                               class="search-input w-100"
+                               placeholder="Nhập tên, email, CMND/CCCD, số điện thoại để tìm kiếm..."
+                               id="searchInput"
+                               autocomplete="off">
+                        <button type="button" class="clear-search" id="clearBtn" title="Xóa tìm kiếm">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <button type="submit" class="search-btn">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <a th:href="@{/admin/staffs/create}"
+               class="btn btn-primary d-flex align-items-center justify-content-center gap-2 px-5 py-3 shadow-lg flex-shrink-0"
+               style="height: 56px; min-width: 220px; font-size: 1rem; font-weight: 600;">
+                <i class="fas fa-plus fa-lg"></i>
+                <span class="d-none d-md-inline">Thêm nhân viên mới</span>
+                <span class="d-inline d-md-none">Thêm mới</span>
+            </a>
+        </div>
+        <!-- Danh sách nhân viên -->
+        <div class="table-wrapper" th:if="${not #lists.isEmpty(staffPage.content)}">
+            <div class="table-heading">
+                <h3>Danh sách nhân viên</h3>
+                <span th:text="${staffPage.totalElements} + ' nhân viên'">0 nhân viên</span>
+            </div>
+            <table>
+                <thead>
+                <tr>
+                    <th>Mã NV</th>
+                    <th>Họ tên</th>
+                    <th>CMND/CCCD</th>
+                    <th>Email</th>
+                    <th>SĐT</th>
+                    <th>Địa chỉ</th>
+                    <th class="text-center">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${staffPage.content}">
+                    <td class="fw-bold" style="color: var(--color-accent);" th:text="${s.staffCode}">NV0001</td>
+                    <td style="text-align: left;">
+                        <div class="d-flex align-items-center gap-3 ps-4">
+                            <img th:if="${s.avatarUrl}" th:src="${s.avatarUrl}" class="avatar-thumb" alt="Avatar">
+                            <img th:unless="${s.avatarUrl}" src="/images/default-avatar.png" class="avatar-thumb" alt="Avatar">
+                            <span th:text="${s.fullName}">Nguyễn Văn A</span>
+                        </div>
+                    </td>
+                    <td th:text="${s.idCard}">123456789</td>
+                    <td th:text="${s.email}">a@example.com</td>
+                    <td th:text="${s.phone}">0901234567</td>
+                    <td th:text="${s.address}">TP.HCM</td>
+                    <td class="text-center">
+                        <div class="actions">
+                            <button type="button" class="btn-action btn-detail" data-bs-toggle="modal"
+                                    th:data-bs-target="'#detailModal' + ${s.id}"
+                                    title="Xem chi tiết">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <a th:href="@{/admin/staffs/edit/{id}(id=${s.id})}" class="btn-action btn-edit" title="Sửa">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a th:href="@{/admin/staffs/delete/confirm/{id}(id=${s.id})}" class="btn-action btn-delete" title="Xóa">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(staffPage.content)}">
+            <i class="fas fa-inbox"></i>
+            <h3>Chưa có nhân viên nào</h3>
+            <p>Bắt đầu bằng cách thêm nhân viên đầu tiên của bạn</p>
+            <a th:href="@{/admin/staffs/create}" class="btn btn-primary" style="margin-top: 20px;">
+                <i class="fas fa-plus"></i> Thêm nhân viên mới
+            </a>
+        </div>
+
+        <nav aria-label="Page navigation" class="mt-5" th:if="${staffPage.totalPages > 1}">
+            <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+                <ul class="pagination mb-0">
+                    <li class="page-item" th:classappend="${staffPage.first} ? 'disabled'">
+                        <a class="page-link rounded-start" th:href="@{/admin/staffs(page=0, size=${staffPage.size}, search=${param.search})}">
+                            <i class="fas fa-angle-double-left"></i> Đầu
+                        </a>
+                    </li>
+                    <li class="page-item" th:classappend="${staffPage.number == 0} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/staffs(page=${staffPage.number - 1}, size=${staffPage.size}, search=${param.search})}">
+                            <i class="fas fa-angle-left"></i> Trước
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="fw-bold text-center px-4" style="font-size: 1.2rem; color: var(--color-accent); min-width: 140px;">
+                    <span th:text="${staffPage.number + 1}"
+                          class="mx-2 px-3 py-2 rounded-pill text-white fw-bold shadow-sm"
+                          style="background: linear-gradient(135deg, var(--color-accent), #8b6bff); min-width: 50px; display: inline-block;">
+                1
+            </span>
+                    /
+                    <span th:text="${staffPage.totalPages}" class="text-white fw-bold ms-1">
+                5
+            </span>
+                </div>
+
+                <ul class="pagination mb-0">
+                    <li class="page-item" th:classappend="${staffPage.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/staffs(page=${staffPage.number + 1}, size=${staffPage.size}, search=${param.search})}">
+                            Sau <i class="fas fa-angle-right"></i>
+                        </a>
+                    </li>
+                    <li class="page-item" th:classappend="${staffPage.last} ? 'disabled'">
+                        <a class="page-link rounded-end" th:href="@{/admin/staffs(page=${staffPage.totalPages - 1}, size=${staffPage.size}, search=${param.search})}">
+                            Cuối <i class="fas fa-angle-double-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- TOAST THÀNH CÔNG -->
+        <div class="toast-container">
+            <div id="successToast" class="toast align-items-center text-white border-0" role="alert" th:if="${success != null}">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="fas fa-check-circle fa-lg me-2"></i>
+                        <strong th:text="${success}">Thao tác thành công!</strong>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL CHI TIẾT NHÂN VIÊN – GIỮ NGUYÊN -->
+        <div th:each="s : ${staffPage.content}">
+            <div class="modal fade" th:id="'detailModal' + ${s.id}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                    <div class="modal-content border-0 shadow-lg" style="background-color: var(--color-sidebar);">
+                        <div class="modal-header border-0" style="background: linear-gradient(135deg, var(--color-accent), #8b6bff);">
+                            <h5 class="modal-title text-white fw-bold">
+                                <i class="fas fa-user-circle me-2"></i> Chi tiết nhân viên
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body p-5">
+                            <div class="text-center mb-5">
+                                <img th:src="${s.avatarUrl} ?: 'https://i.imgur.com/tyEzny9.png'"
+                                     class="rounded-circle shadow-lg"
+                                     style="width:140px;height:140px;object-fit:cover;border:6px solid var(--color-accent);"
+                                     alt="Avatar">
+                                <h4 class="mt-4 mb-1 text-white fw-bold" th:text="${s.fullName}">Nguyễn Văn A</h4>
+                                <p class="text-info fw-semibold" th:text="'Mã NV: ' + ${s.staffCode}">NV000101</p>
+                            </div>
+                            <div class="row g-4">
+                                <div class="col-lg-4">
+                                    <div class="mb-4">
+                                        <label class="form-label text-light fw-semibold">Tài khoản</label>
+                                        <input type="text" th:value="${s.username}" class="form-control form-control-lg bg-active border-0 text-dark" readonly>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="form-label text-light fw-semibold">Họ và tên</label>
+                                        <input type="text" th:value="${s.fullName}" class="form-control form-control-lg bg-active border-0 text-dark" readonly>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="form-label text-light fw-semibold">Ngày sinh</label>
+                                        <input type="text" th:value="${s.birthDate != null ? #temporals.format(s.birthDate, 'dd/MM/yyyy') : 'Chưa cập nhật'}"
+                                               class="form-control form-control-lg bg-active border-0 text-dark" readonly>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="form-label text-light fw-semibold">Giới tính</label>
+                                        <input type="text" th:value="${s.gender}" class="form-control form-control-lg bg-active border-0 text-dark" readonly>
+                                    </div>
+                                </div>
+                                <div class="col-lg-4">
+                                    <div class="mb-4">
+                                        <label class="form-label text-light fw-semibold">Email</label>
+                                        <input type="email" th:value="${s.email}" class="form-control form-control-lg bg-active border-0 text-dark" readonly>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="form-label text-light fw-semibold">CMND/CCCD</label>
+                                        <input type="text" th:value="${s.idCard}" class="form-control form-control-lg bg-active border-0 text-dark" readonly>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="form-label text-light fw-semibold">Số điện thoại</label>
+                                        <input type="tel" th:value="${s.phone}" class="form-control form-control-lg bg-active border-0 text-dark" readonly>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="form-label text-light fw-semibold">Trạng thái</label>
+                                        <span class="badge px-4 py-2 fs-6"
+                                              th:classappend="${s.active} ? 'bg-success' : 'bg-warning text-dark'"
+                                              th:text="${s.active} ? 'Đang hoạt động' : 'Tạm khóa'">
+                                            Đang hoạt động
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-lg-4">
+                                    <div class="mb-4">
+                                        <label class="form-label text-light fw-semibold">Địa chỉ</label>
+                                        <textarea class="form-control form-control-lg bg-active border-0 text-dark" rows="3" readonly
+                                                  th:text="${s.address} ?: 'Chưa cập nhật'"></textarea>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="form-label text-light fw-semibold">Ngày tạo</label>
+                                        <input type="text"
+                                               th:value="${s.createdAt != null ? #temporals.format(s.createdAt, 'dd/MM/yyyy HH:mm') : 'Chưa có'}"
+                                               class="form-control form-control-lg bg-active border-0 text-dark" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0 justify-content-center pb-4">
+                            <button type="button" class="btn btn-secondary btn-lg px-5" data-bs-dismiss="modal">
+                                <i class="fas fa-times me-2"></i> Đóng
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bootstrap JS -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+        <!-- Script giữ nguyên -->
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const searchInput = document.getElementById('searchInput');
+                const clearBtn = document.getElementById('clearBtn');
+                searchInput?.addEventListener('input', function () {
+                    clearBtn.classList.toggle('show', this.value.length > 0);
+                });
+                clearBtn?.addEventListener('click', function () {
+                    searchInput.value = '';
+                    clearBtn.classList.remove('show');
+                    searchInput.focus();
+                });
+                const successToastEl = document.getElementById('successToast');
+                if (successToastEl) {
+                    new bootstrap.Toast(successToastEl, { delay: 3000 }).show();
+                }
+            });
+        </script>
+    </div>
+</div>
+</body>
+</html>

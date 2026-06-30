@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="admin/layout :: layout(~{::section}, ${pageTitle}, ${activeMenu})">
+<section th:fragment="content" class="content-body">
+    <meta charset="UTF-8">
+    <meta name="_csrf" th:content="${_csrf?.token}">
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}">
+    <style>
+        :root {
+            --color-primary-bg: #1A092D;
+            --color-secondary-bg: #220B38;
+            --color-tertiary-bg: #2D1445;
+            --color-accent: #A926F7;
+            --color-text: #E0E0E0;
+            --color-text-muted: #999999;
+            --color-border: #3A1F52;
+            --color-success: #4CAF50;
+            --color-danger: #f44336;
+            --color-warning: #ff9800;
+            --color-info: #2196F3;
+        }
+
+        .content-section {
+            padding: 30px;
+            background-color: var(--color-primary-bg) !important;
+        }
+
+        .btn-group {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--color-accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #9620d6;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(169, 38, 247, 0.4);
+        }
+
+        .btn-danger {
+            background-color: var(--color-danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #da190b;
+        }
+
+        .btn-info {
+            background-color: var(--color-info);
+            color: white;
+        }
+
+        .btn-info:hover {
+            background-color: #0b7dda;
+        }
+
+        .btn-warning {
+            background-color: var(--color-warning);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #e68900;
+        }
+
+        .table-wrapper {
+            background-color: rgba(26, 9, 45, 0.55);
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+            padding: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .table-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+            color: var(--color-text-muted);
+        }
+
+        .table-heading h3 {
+            color: var(--color-text);
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .table-heading span {
+            font-size: 14px;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #2D1445 0%, #3A1F52 100%);
+        }
+
+        th {
+            padding: 15px;
+            text-align: center;
+            color: var(--color-accent);
+            font-weight: bold;
+            border: 1px solid var(--color-border);
+        }
+
+        td {
+            padding: 15px;
+            border: 1px solid var(--color-border);
+            color: var(--color-text);
+            text-align: center;
+        }
+
+        tbody tr:hover {
+            background-color: var(--color-secondary-bg);
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: rgba(45, 20, 69, 0.5);
+        }
+
+        .actions {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .promotion-image {
+            width: 70px;
+            height: 90px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .promotion-image:hover {
+            transform: scale(1.05);
+            opacity: 0.9;
+        }
+
+        .badges-container {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            display: flex;
+            gap: 4px;
+            z-index: 10;
+        }
+
+        .status-badge,
+        .discount-overlay-badge {
+            padding: 1px 4px;
+            border-radius: 3px;
+            font-size: 8px;
+            font-weight: bold;
+            text-transform: uppercase;
+            white-space: nowrap;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+            line-height: 1.2;
+            color: white;
+        }
+
+        .discount-overlay-badge {
+            background-color: rgba(255, 152, 0, 0.95);
+        }
+
+        .status-upcoming {
+            background-color: rgba(33, 150, 243, 0.9);
+            color: white;
+        }
+
+        .status-ongoing {
+            background-color: rgba(76, 175, 80, 0.9);
+            color: white;
+        }
+
+        .status-ended {
+            background-color: rgba(244, 67, 54, 0.95);
+            color: white;
+        }
+
+        .promotion-image-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .promotion-title {
+            font-weight: 600;
+            color: var(--color-text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 300px;
+        }
+
+        .promotion-title a {
+            color: inherit;
+            text-decoration: none;
+            cursor: pointer;
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .promotion-title a:hover {
+            color: var(--color-accent);
+        }
+
+        .actions .btn {
+            padding: 8px 16px;
+            font-size: 12px;
+            width: auto;
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-sizing: border-box;
+        }
+
+        .actions .btn-action {
+            padding: 8px 12px;
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+        }
+
+        .actions .btn i {
+            font-size: 14px;
+            width: 14px;
+            height: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-action.btn-detail {
+            background-color: #7B1FA2;
+            color: white;
+        }
+
+        .btn-action.btn-detail:hover {
+            background-color: #6A1B9A;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(123, 31, 162, 0.4);
+        }
+
+        .btn-action.btn-edit {
+            background-color: #7B1FA2;
+            color: white;
+        }
+
+        .btn-action.btn-edit:hover {
+            background-color: #6A1B9A;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(123, 31, 162, 0.4);
+        }
+
+        .btn-action.btn-delete {
+            background-color: #7B1FA2;
+            color: white;
+        }
+
+        .btn-action.btn-delete:hover {
+            background-color: #6A1B9A;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(123, 31, 162, 0.4);
+        }
+
+        .actions form {
+            margin: 0;
+            display: inline;
+        }
+
+        .actions form button {
+            padding: 8px 12px;
+            font-size: 12px;
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .actions form button i {
+            font-size: 14px;
+            width: 14px;
+            height: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--color-text-muted);
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .filter-section {
+            background-color: var(--color-secondary-bg);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            margin-bottom: 25px;
+        }
+
+        .filter-form {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--color-text);
+            font-size: 14px;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            background-color: var(--color-tertiary-bg);
+            color: var(--color-text);
+            font-size: 14px;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px rgba(169, 38, 247, 0.3);
+            outline: none;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-filter {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn-filter-primary {
+            background-color: var(--color-accent);
+            color: white;
+        }
+
+        .btn-filter-primary:hover {
+            background-color: #9620d6;
+        }
+
+        .btn-filter-secondary {
+            background-color: #555;
+            color: white;
+        }
+
+        .btn-filter-secondary:hover {
+            background-color: #444;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .bg-success {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+            border: 1px solid #4CAF50;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .pagination .page-item {
+            display: inline-flex;
+        }
+
+        .pagination .page-item .page-link {
+            padding: 8px 14px;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            background-color: var(--color-secondary-bg);
+            color: var(--color-text);
+            transition: all 0.25s ease;
+            text-decoration: none;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .pagination .page-item .page-link:hover {
+            background-color: var(--color-accent);
+            color: white;
+            border-color: var(--color-accent);
+            transform: translateY(-2px);
+        }
+
+        .pagination .page-item.active .page-link {
+            background-color: var(--color-accent);
+            border-color: var(--color-accent);
+            color: white;
+            font-weight: 600;
+        }
+
+        .pagination .page-item.disabled .page-link {
+            background-color: var(--color-secondary-bg);
+            border-color: var(--color-border);
+            color: var(--color-text-muted);
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .pagination .page-item.disabled .page-link:hover {
+            transform: none;
+            background-color: var(--color-secondary-bg);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 9998;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-container {
+            background-color: var(--color-secondary-bg);
+            border-radius: 12px;
+            padding: 0;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--color-border);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+            z-index: 9999;
+        }
+
+        .modal-overlay.show .modal-container {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .modal-header .icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: rgba(244, 67, 54, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .modal-header .icon i {
+            font-size: 24px;
+            color: var(--color-danger);
+        }
+
+        .modal-header .title {
+            flex: 1;
+        }
+
+        .modal-header .title h3 {
+            margin: 0;
+            color: var(--color-text);
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .modal-header .title p {
+            margin: 5px 0 0 0;
+            color: var(--color-text-muted);
+            font-size: 14px;
+        }
+
+        .modal-body {
+            padding: 25px;
+            color: var(--color-text);
+        }
+
+        .modal-body .message {
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .modal-body .promotion-name {
+            font-weight: 600;
+            color: var(--color-accent);
+            font-size: 16px;
+        }
+
+        .modal-footer {
+            padding: 20px 25px;
+            border-top: 1px solid var(--color-border);
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-footer .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-footer .btn-cancel {
+            background-color: var(--color-tertiary-bg);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .modal-footer .btn-cancel:hover {
+            background-color: var(--color-border);
+        }
+
+        .modal-footer .btn-delete {
+            background-color: var(--color-danger);
+            color: white;
+        }
+
+        .modal-footer .btn-delete:hover {
+            background-color: #da190b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.4);
+        }
+    </style>
+
+    <!-- Thanh hành động -->
+    <div class="btn-group">
+        <h2 style="font-size: 18px; font-weight: 600; color: var(--color-text); margin-right: auto;">Danh sách mã khuyến
+            mãi</h2>
+        <a th:href="@{/admin/promotions/create}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Thêm khuyến mãi
+        </a>
+    </div>
+
+    <!-- Thông báo -->
+    <div th:if="${success}" class="alert alert-success"
+         style="background-color: var(--color-success); color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+        <i class="fas fa-check-circle"></i>
+        <span th:text="${success}"></span>
+    </div>
+    <div th:if="${error}" class="alert alert-error"
+         style="background-color: var(--color-danger); color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+        <i class="fas fa-exclamation-circle"></i>
+        <span th:text="${error}"></span>
+    </div>
+
+    <!-- Bộ lọc -->
+    <div class="filter-section">
+        <form th:action="@{/admin/promotions}" method="get" class="filter-form">
+            <div class="filter-group">
+                <label><i class="fas fa-search"></i> Tìm kiếm theo tên</label>
+                <input type="text" name="search" th:value="${param.search != null ? param.search : ''}"
+                       placeholder="Nhập tên mã khuyến mãi...">
+            </div>
+            <div class="filter-group">
+                <label><i class="fas fa-filter"></i> Trạng thái</label>
+                <select name="status" th:value="${status}">
+                    <option value="">Tất cả</option>
+                    <option value="UPCOMING" th:selected="${status == 'UPCOMING'}">Sắp diễn ra</option>
+                    <option value="ONGOING" th:selected="${status == 'ONGOING'}">Đang diễn ra</option>
+                    <option value="ENDED" th:selected="${status == 'ENDED'}">Đã kết thúc</option>
+                </select>
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="btn-filter btn-filter-primary">
+                    <i class="fas fa-filter"></i> Lọc
+                </button>
+                <a th:href="@{/admin/promotions}" class="btn-filter btn-filter-secondary">
+                    <i class="fas fa-redo"></i> Xóa bộ lọc
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Danh sách khuyến mãi -->
+    <div class="table-wrapper" th:if="${not promotionPage.empty}">
+        <div class="table-heading">
+            <h3>Danh sách mã khuyến mãi</h3>
+        </div>
+        <table>
+            <thead>
+            <tr>
+                <th>Ảnh</th>
+                <th>Tiêu đề</th>
+                <th>Thời gian bắt đầu</th>
+                <th>Thời gian kết thúc</th>
+                <th>Số lượng</th>
+                <th>Hành động</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${promotionPage.content}">
+                <td style="text-align: center;">
+                    <a th:href="@{/admin/promotions/detail/{id}(id=${p.id}, page=${promotionPage.number}, search=${param.search != null ? param.search : ''}, status=${status != null ? status : ''})}" style="display: inline-block;">
+                        <div class="promotion-image-wrapper">
+                            <img th:if="${p.imageUrl}" th:src="${p.imageUrl}" alt="Promotion"
+                                 class="promotion-image">
+                            <div th:unless="${p.imageUrl}" class="promotion-image"
+                                 style="display: flex; align-items: center; justify-content: center; background-color: var(--color-secondary-bg); color: var(--color-text-muted);">
+                                <i class="fas fa-image" style="font-size: 24px;"></i>
+                            </div>
+
+                            <div class="badges-container">
+                                <span class="discount-overlay-badge" th:text="${p.discountDisplay}">10%</span>
+                            </div>
+                        </div>
+                    </a>
+                </td>
+                <td>
+                    <div class="promotion-title" style="text-align: center;">
+                        <a th:href="@{/admin/promotions/detail/{id}(id=${p.id}, page=${promotionPage.number}, search=${param.search != null ? param.search : ''}, status=${status != null ? status : ''})}" th:text="${p.name}">Tiêu đề</a>
+                    </div>
+                </td>
+                <td th:text="${p.startDate != null ? #temporals.format(p.startDate, 'HH:mm dd/MM/yyyy') : 'N/A'}">
+                </td>
+                <td th:text="${p.endDate != null ? #temporals.format(p.endDate, 'HH:mm dd/MM/yyyy') : 'N/A'}"></td>
+                <td style="text-align: center; font-weight: 600;">
+                        <span th:text="${p.totalQuantity != null ? p.totalQuantity : 'N/A'}"
+                              style="color: var(--color-text);">0</span>
+                </td>
+                <td>
+                    <div class="actions">
+                        <a th:href="@{/admin/promotions/detail/{id}(id=${p.id}, page=${promotionPage.number}, search=${param.search != null ? param.search : ''}, status=${status != null ? status : ''})}" class="btn btn-action btn-detail"
+                           title="Chi tiết">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        <a th:href="@{/admin/promotions/edit/{id}(id=${p.id}, page=${promotionPage.number}, search=${param.search != null ? param.search : ''}, status=${status != null ? status : ''})}" class="btn btn-action btn-edit" title="Sửa">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <button type="button" class="btn btn-action btn-delete" title="Xóa"
+                                th:data-id="${p.id}"
+                                th:data-name="${p.name}"
+                                onclick="showDeleteModal(this)">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="empty-state" th:if="${promotionPage.empty}">
+        <i class="fas fa-inbox"></i>
+        <h3>Chưa có mã khuyến mãi nào</h3>
+        <p>Bắt đầu bằng cách thêm mã khuyến mãi đầu tiên của bạn</p>
+        <a th:href="@{/admin/promotions/create}" class="btn btn-primary" style="margin-top: 20px;">
+            <i class="fas fa-plus"></i> Thêm khuyến mãi mới
+        </a>
+    </div>
+
+    <!-- Pagination -->
+    <div th:if="${promotionPage.totalPages > 1}"
+         style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+        <div style="color: var(--color-text-muted); font-size: 14px;">
+            Hiển thị <span th:text="${promotionPage.number * promotionPage.size + 1}">1</span> -
+            <span th:text="${promotionPage.number * promotionPage.size + promotionPage.numberOfElements}">5</span>
+            trong tổng số <span th:text="${promotionPage.totalElements}">0</span> mã khuyến mãi
+        </div>
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                <li class="page-item" th:classappend="${promotionPage.first} ? 'disabled'">
+                    <a class="page-link" th:if="${!promotionPage.first}"
+                       th:href="@{/admin/promotions(page=${promotionPage.number - 1}, size=${promotionPage.size}, search=${param.search != null ? param.search : ''}, status=${status != null ? status : ''})}">
+                        Trước
+                    </a>
+                    <span class="page-link" th:if="${promotionPage.first}">Trước</span>
+                </li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(
+                        promotionPage.number - 2 < 0 ? 0 : promotionPage.number - 2,
+                        promotionPage.number + 2 > promotionPage.totalPages - 1 ? promotionPage.totalPages - 1 : promotionPage.number + 2
+                    )}" th:classappend="${i == promotionPage.number} ? 'active'">
+                    <a class="page-link"
+                       th:href="@{/admin/promotions(page=${i}, size=${promotionPage.size}, search=${param.search != null ? param.search : ''}, status=${status != null ? status : ''})}"
+                       th:text="${i + 1}">
+                    </a>
+                </li>
+                <li class="page-item" th:classappend="${promotionPage.last} ? 'disabled'">
+                    <a class="page-link" th:if="${!promotionPage.last}"
+                       th:href="@{/admin/promotions(page=${promotionPage.number + 1}, size=${promotionPage.size}, search=${param.search != null ? param.search : ''}, status=${status != null ? status : ''})}">
+                        Sau
+                    </a>
+                    <span class="page-link" th:if="${promotionPage.last}">Sau</span>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Modal Xác nhận Xóa -->
+    <div id="deleteModal" class="modal-overlay" onclick="if(event.target === this) closeDeleteModal()">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="title">
+                    <h3>Xác nhận xóa</h3>
+                    <p>Hành động này không thể hoàn tác</p>
+                </div>
+            </div>
+            <div class="modal-body">
+                <p class="message">Bạn có chắc chắn muốn xóa mã khuyến mãi:</p>
+                <p class="promotion-name" id="promotionNameToDelete"></p>
+                <p class="message" style="margin-top: 15px; color: var(--color-text-muted); font-size: 13px;">
+                    <i class="fas fa-info-circle"></i> Xóa sẽ không khôi phục lại được.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancel" onclick="closeDeleteModal()">
+                    <i class="fas fa-times"></i> Hủy
+                </button>
+                <form id="deleteForm" method="post" style="display: inline;">
+                    <button type="submit" class="btn btn-delete">
+                        <i class="fas fa-trash"></i> Xóa
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function getCsrfToken() {
+            const metaToken = document.querySelector('meta[name="_csrf"]');
+            if (metaToken && metaToken.content) {
+                return metaToken.content;
+            }
+
+            const name = 'XSRF-TOKEN';
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                let cookie = cookies[i].trim();
+                if (cookie.indexOf(name + '=') === 0) {
+                    return decodeURIComponent(cookie.substring(name.length + 1));
+                }
+            }
+            return null;
+        }
+
+        function showDeleteModal(button) {
+            const promotionId = button.getAttribute('data-id');
+            const promotionName = button.getAttribute('data-name');
+            const modal = document.getElementById('deleteModal');
+            const form = document.getElementById('deleteForm');
+            const nameElement = document.getElementById('promotionNameToDelete');
+           
+            nameElement.textContent = promotionName;
+          
+            form.action = '/admin/promotions/delete/' + promotionId;
+            
+            const oldCsrfInput = form.querySelector('input[name="_csrf"]');
+            if (oldCsrfInput) {
+                oldCsrfInput.remove();
+            }
+            
+            const csrfToken = getCsrfToken();
+            if (csrfToken) {
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = '_csrf';
+                csrfInput.value = csrfToken;
+                form.appendChild(csrfInput);
+            } else {
+                console.warn('CSRF token not found!');
+            }
+       
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const deleteForm = document.getElementById('deleteForm');
+            if (deleteForm) {
+                deleteForm.addEventListener('submit', function(e) {
+                    const existingCsrf = deleteForm.querySelector('input[name="_csrf"]');
+                    if (!existingCsrf || !existingCsrf.value) {
+                        const csrfToken = getCsrfToken();
+                        if (csrfToken) {
+                            if (existingCsrf) {
+                                existingCsrf.value = csrfToken;
+                            } else {
+                                const csrfInput = document.createElement('input');
+                                csrfInput.type = 'hidden';
+                                csrfInput.name = '_csrf';
+                                csrfInput.value = csrfToken;
+                                deleteForm.appendChild(csrfInput);
+                            }
+                        } else {
+                            console.error('Cannot submit: CSRF token not available');
+                            e.preventDefault();
+                            alert('Lỗi bảo mật. Vui lòng thử lại.');
+                            return false;
+                        }
+                    }
+                });
+            }
+        });
+
+        function closeDeleteModal() {
+            const modal = document.getElementById('deleteModal');
+            modal.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeDeleteModal();
+            }
+        });
+    </script>
+</section>
+
+</html>

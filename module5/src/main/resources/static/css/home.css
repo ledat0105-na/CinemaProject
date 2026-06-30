@@ -1,0 +1,455 @@
+/* Icon font settings */
+.material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Ẩn thanh cuộn nhưng vẫn cho phép cuộn */
+.hide-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Layout riêng cho danh sách phim ở trang home */
+.home-movie-section {
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
+}
+
+.home-movie-section-title {
+    padding: 1.25rem 1rem 0.75rem 1rem;
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: #ffffff;
+}
+
+.home-movie-list-wrapper {
+    padding: 0 1.5rem 1.5rem 1.5rem;
+}
+
+.home-movie-list {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr); /* Cố định 5 cột trên màn hình lớn */
+    gap: 1.75rem;
+}
+
+/* Responsive: giảm số cột trên màn hình nhỏ hơn */
+@media (max-width: 1400px) {
+    .home-movie-list {
+        grid-template-columns: repeat(4, 1fr); /* 4 cột */
+    }
+}
+
+@media (max-width: 1024px) {
+    .home-movie-list {
+        grid-template-columns: repeat(3, 1fr); /* 3 cột */
+    }
+}
+
+@media (max-width: 768px) {
+    .home-movie-list {
+        grid-template-columns: repeat(2, 1fr); /* 2 cột */
+    }
+}
+
+@media (max-width: 480px) {
+    .home-movie-list {
+        grid-template-columns: 1fr; /* 1 cột */
+    }
+}
+
+.home-movie-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    background-color: #2b1933;
+    border-radius: 0.75rem;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.home-movie-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.home-movie-poster {
+    display: block;
+    width: 100%;
+    padding-top: 160%; /* poster cao hơn cho cảm giác to hơn */
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    position: relative;
+}
+
+.home-movie-poster:hover {
+    transform: scale(1.05);
+}
+
+.home-movie-info {
+    padding: 0 1.1rem 1.1rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    flex: 1;
+}
+
+.home-movie-title {
+    color: #ffffff;
+    font-size: 1.05rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.home-movie-meta {
+    color: #b792c9;
+    font-size: 0.9rem;
+}
+
+.home-movie-button {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 2.75rem;
+    border-radius: 0.6rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.home-movie-button--primary {
+    background-color: #a413ec;
+    color: #ffffff;
+}
+
+.home-movie-button--primary:hover {
+    background-color: #8e0ecb;
+}
+
+.home-movie-button--secondary {
+    background-color: #3c2348;
+    color: #ffffff;
+}
+
+.home-movie-button--secondary:hover {
+    background-color: #4b2b5a;
+}
+
+@media (min-width: 1024px) {
+    .home-movie-list-wrapper {
+        padding-left: 0;
+        padding-right: 0;
+    }
+}
+
+/* Step filter (Chọn phim / rạp / ngày / suất) */
+.home-stepper {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.home-stepper-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    background-color: #3c2348;
+    color: #e5e7eb;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.home-stepper-item-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.home-stepper-number {
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 9999px;
+    background-color: #f97316;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.home-stepper-text {
+    white-space: nowrap;
+}
+
+.home-stepper-item-muted {
+    background-color: #2b1933;
+    color: #9ca3af;
+}
+
+.home-stepper-chevron {
+    color: #9ca3af;
+    font-size: 1rem;
+}
+
+.home-stepper-item--disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.home-stepper-select {
+    background: transparent;
+    border: none;
+    color: inherit;
+    font: inherit;
+    padding: 0;
+    outline: none;
+    cursor: pointer;
+}
+
+.home-dropdown {
+    background-color: transparent;
+    color: #e5e7eb;
+}
+
+.home-dropdown option {
+    background-color: #9e4ac2;
+    color: #e5e7eb;
+}
+
+.home-stepper-select option {
+    color: #111827;
+}
+
+.home-stepper-select--disabled {
+    pointer-events: none;
+}
+.material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24
+}
+/* Ẩn thanh cuộn nhưng vẫn cho phép cuộn */
+.hide-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* CUSTOM DROPDOWN STYLES */
+.custom-dropdown-wrapper {
+    position: relative;
+}
+
+.custom-dropdown-wrapper select {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.custom-dropdown-display {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1.125rem;
+    border-radius: 2rem;
+    background: rgba(60, 35, 72, 0.6);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(164, 19, 236, 0.25);
+    color: #e5e7eb;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    user-select: none;
+}
+
+.custom-dropdown-display:hover:not(.disabled) {
+    border-color: rgba(164, 19, 236, 0.6);
+    box-shadow: 0 4px 20px rgba(164, 19, 236, 0.25);
+    transform: translateY(-2px);
+    background: rgba(60, 35, 72, 0.8);
+}
+
+.custom-dropdown-display.active {
+    border-color: #a413ec;
+    box-shadow: 0 4px 20px rgba(164, 19, 236, 0.3);
+}
+
+.custom-dropdown-display.disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    background: rgba(43, 25, 51, 0.4);
+    color: #9ca3af;
+}
+
+.dropdown-label {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.dropdown-number {
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #ffffff;
+    box-shadow: 0 2px 10px rgba(249, 115, 22, 0.5);
+    flex-shrink: 0;
+}
+
+.custom-dropdown-display.disabled .dropdown-number {
+    background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+}
+
+.dropdown-value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dropdown-chevron {
+    color: #d1d5db;
+    font-size: 1.125rem;
+    transition: transform 0.3s ease;
+    margin-left: 0.25rem;
+}
+
+.custom-dropdown-display.active .dropdown-chevron {
+    transform: rotate(180deg);
+    color: #a413ec;
+}
+
+.custom-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    right: 0;
+    max-height: 320px;
+    overflow-y: auto;
+    background: linear-gradient(135deg, #2b1933 0%, #1c1022 100%);
+    border: 1.5px solid rgba(164, 19, 236, 0.4);
+    border-radius: 1rem;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(164, 19, 236, 0.2) inset;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px) scale(0.95);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1000;
+    backdrop-filter: blur(20px);
+}
+
+.custom-dropdown-menu.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+.custom-dropdown-menu::-webkit-scrollbar {
+    width: 6px;
+}
+
+.custom-dropdown-menu::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    margin: 8px 0;
+}
+
+.custom-dropdown-menu::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #a413ec 0%, #8e0ecb 100%);
+    border-radius: 10px;
+}
+
+.dropdown-option {
+    padding: 0.875rem 1.25rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #e5e7eb;
+    font-size: 0.9rem;
+    font-weight: 500;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.dropdown-option:first-child {
+    margin-top: 0.5rem;
+    border-top-left-radius: 1rem;
+    border-top-right-radius: 1rem;
+}
+
+.dropdown-option:last-child {
+    margin-bottom: 0.5rem;
+    border-bottom-left-radius: 1rem;
+    border-bottom-right-radius: 1rem;
+    border-bottom: none;
+}
+
+.dropdown-option::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    background: linear-gradient(90deg, rgba(164, 19, 236, 0.3) 0%, transparent 100%);
+    transition: width 0.3s ease;
+}
+
+.dropdown-option:hover::before {
+    width: 100%;
+}
+
+.dropdown-option:hover {
+    background: rgba(164, 19, 236, 0.15);
+    color: #ffffff;
+    padding-left: 1.5rem;
+}
+
+.dropdown-option.selected {
+    background: linear-gradient(90deg, rgba(164, 19, 236, 0.35) 0%, rgba(164, 19, 236, 0.15) 100%);
+    color: #ffffff;
+    font-weight: 600;
+    border-left: 3px solid #a413ec;
+}
+
+.dropdown-option.selected::after {
+    content: '✓';
+    position: absolute;
+    right: 1.25rem;
+    color: #a413ec;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.dropdown-option.placeholder {
+    color: #9ca3af;
+    font-style: italic;
+}
+
+
+

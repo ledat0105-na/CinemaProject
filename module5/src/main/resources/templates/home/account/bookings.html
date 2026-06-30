@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lịch sử mua vé - CinemaGo</title>
+
+  <!-- CSRF -->
+  <meta name="_csrf" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,0" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: { primary:"#a413ec", "background-dark":"#1c1022" },
+          fontFamily: { display:["Be Vietnam Pro","sans-serif"] }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="bg-background-dark font-display text-gray-200 min-h-screen flex flex-col">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow px-4 lg:px-8 py-10">
+  <div class="mx-auto w-full max-w-6xl">
+    <div class="w-full flex flex-col lg:flex-row gap-6 items-start">
+
+      <!-- Sidebar -->
+      <div th:replace="~{fragments/account_sidebar :: accountSidebar('bookings')}"></div>
+
+      <!-- MAIN -->
+      <section class="flex-1">
+        <div class="w-full rounded-2xl border border-white/10 bg-[#2a1833] overflow-hidden
+            shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
+          <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-4">
+            <div class="font-semibold flex items-center gap-2">
+              <span class="material-symbols-outlined text-base">confirmation_number</span>
+              Lịch sử mua vé
+            </div>
+
+            <div class="flex items-center gap-2">
+              <input id="bookingSearch"
+                     type="text"
+                     placeholder="Tìm theo tên phim..."
+                     class="h-10 w-64 max-w-full rounded-lg bg-[#1c1022] border border-white/10 px-3 text-sm
+                            focus:border-primary focus:ring-1 focus:ring-primary"/>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-sm">
+              <thead class="bg-white/5 text-gray-300">
+              <tr>
+                <th class="text-left px-4 py-3">Phim</th>
+                <th class="text-left px-4 py-3">Suất chiếu</th>
+                <th class="text-left px-4 py-3">Tổng tiền</th>
+                <th class="text-left px-4 py-3">Trạng thái</th>
+              </tr>
+              </thead>
+
+              <tbody id="bookingsTbody" class="divide-y divide-white/10">
+              <tr th:if="${#lists.isEmpty(ticketHistory)}">
+                <td class="px-4 py-4 text-gray-400" colspan="4">Chưa có lịch sử đặt vé.</td>
+              </tr>
+
+              <tr th:each="t : ${ticketHistory}"
+                  th:attr="data-movie=${t.title}">
+                <td class="px-4 py-3 text-gray-200 font-semibold" th:text="${t.title}">Avengers</td>
+
+                <!-- Format thời gian: bạn có thể đổi pattern -->
+                <td class="px-4 py-3 text-gray-300"
+                    th:text="${#temporals.format(t.startTime, 'dd/MM/yyyy HH:mm')}">
+                  18/12/2025 19:30
+                </td>
+
+                <!-- Format tiền -->
+                <td class="px-4 py-3 text-gray-200 font-semibold"
+                    th:text="${#numbers.formatDecimal(t.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' ₫'">
+                  120,000 ₫
+                </td>
+
+
+                <td class="px-4 py-3">
+                  <span
+                          th:switch="${t.status.name()}"
+                          class="inline-flex items-center rounded-md px-2 py-1 text-xs font-semibold border bg-white/5 border-white/10 text-gray-200">
+
+                    <span th:case="'CONFIRMED'">Đã thanh toán</span>
+                    <span th:case="'PENDING'">Chưa thanh toán</span>
+                    <span th:case="'CANCELLED'">Đã hủy</span>
+                    <span th:case="*">Không xác định</span>
+                  </span>
+                </td>
+
+
+              </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+<th:block th:replace="~{fragments/account_scripts :: accountCommonScripts}"></th:block>
+
+<script>
+  const bookingSearch = document.getElementById('bookingSearch');
+  const tbody = document.getElementById('bookingsTbody');
+
+  const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
+  const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
+
+  let debounceTimer = null;
+
+  function formatDateTime(isoString) {
+    if (!isoString) return '';
+    const d = new Date(isoString);
+    if (Number.isNaN(d.getTime())) return isoString;
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function formatMoney(v) {
+    if (v === null || v === undefined) return '';
+    const n = Number(v);
+    if (Number.isNaN(n)) return String(v);
+    return n.toLocaleString('vi-VN') + ' ₫';
+  }
+
+  function statusLabel(status) {
+    switch (status) {
+      case 'CONFIRMED': return 'Đã thanh toán';
+      case 'PENDING': return 'Chưa thanh toán';
+      case 'CANCELLED': return 'Đã hủy';
+      default: return 'Không xác định';
+    }
+  }
+
+  function renderRows(items) {
+    if (!items || items.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td class="px-4 py-4 text-gray-400" colspan="4">Chưa có lịch sử đặt vé.</td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = items.map(t => `
+      <tr class="hover:bg-white/5">
+        <td class="px-4 py-3 text-gray-200 font-semibold">${t.title ?? ''}</td>
+        <td class="px-4 py-3 text-gray-300">${formatDateTime(t.startTime)}</td>
+        <td class="px-4 py-3 text-gray-200 font-semibold">${formatMoney(t.totalPrice)}</td>
+        <td class="px-4 py-3">
+          <span class="inline-flex items-center rounded-md px-2 py-1 text-xs font-semibold border bg-white/5 border-white/10 text-gray-200">
+            ${statusLabel(t.status)}
+          </span>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  async function fetchTicketHistory(q) {
+    const url = `/account/search-ticket-history?q=${encodeURIComponent(q || '')}`;
+
+    const headers = { 'Accept': 'application/json' };
+    if (csrfToken && csrfHeader) headers[csrfHeader] = csrfToken; // thường GET không cần, nhưng để sẵn
+
+    const res = await fetch(url, { method: 'GET', headers });
+
+    if (!res.ok) {
+      console.error('Search failed:', res.status);
+      renderRows([]);
+      return;
+    }
+
+    const data = await res.json();
+    renderRows(data);
+  }
+
+  // Lần đầu load (optional): gọi để đồng bộ luôn (hoặc bạn render server-side cũng được)
+  // fetchTicketHistory('');
+
+  bookingSearch?.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      fetchTicketHistory(bookingSearch.value.trim());
+    }, 300);
+  });
+</script>
+<script>
+  const userMenuButton = document.getElementById('userMenuButton');
+  const userDropdown   = document.getElementById('userDropdown');
+
+  userMenuButton?.addEventListener('click', () => {
+    userDropdown.classList.toggle('hidden');
+  });
+
+  // Đóng dropdown khi click bên ngoài
+  document.addEventListener('click', (e) => {
+    if (!userMenuButton?.contains(e.target) && !userDropdown?.contains(e.target)) {
+      userDropdown.classList.add('hidden');
+    }
+  });
+</script>
+</body>
+</html>

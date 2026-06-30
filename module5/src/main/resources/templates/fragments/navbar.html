@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<!--<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">-->
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+<header th:fragment="navbar" class="sticky top-0 z-50 flex items-center justify-between whitespace-nowrap border-b border-solid border-white/10 px-4 sm:px-8 md:px-16 lg:px-24 xl:px-40 py-3 bg-background-dark/80 backdrop-blur-sm">
+    <div class="flex items-center gap-4 text-white">
+        <div class="size-6 text-primary">
+            <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4 4H17.3334V17.3334H30.6666V30.6666H44V44H4V4Z" fill="currentColor"></path>
+            </svg>
+        </div>
+        <a th:href="@{/}" class="inline-block">
+            <h2 class="text-white text-xl font-bold leading-tight tracking-[-0.015em]">
+                CinemaGo
+            </h2>
+        </a>
+    </div>
+
+    <nav class="hidden md:flex items-center gap-9">
+        <a class="text-white text-sm font-medium leading-normal hover:text-primary transition-colors"  th:href="@{/schedule}">Lịch chiếu</a>
+        <a class="text-white text-sm font-medium leading-normal hover:text-primary transition-colors" th:href="@{/promotions}">Khuyến mãi</a>
+        <!-- === MỚI: Bảng giá vé === -->
+        <a class="text-white text-sm font-medium leading-normal hover:text-primary transition-colors"
+           th:href="@{/bang-gia-ve}">
+            Bảng giá vé
+        </a>
+        <a sec:authorize="hasRole('STAFF')"
+           class="text-white text-sm font-medium leading-normal hover:text-primary transition-colors"
+           th:href="@{/staff/booking/bookings}">
+            Quản lý nhận vé
+        </a>
+    </nav>
+
+    <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2">
+
+            <!-- Khi chưa đăng nhập -->
+            <div sec:authorize="isAnonymous()" class="flex items-center gap-2">
+                <button
+                        onclick="window.location.href='/login'"
+                        class="flex min-w-[84px] h-10 px-4 items-center justify-center rounded-lg bg-primary text-white text-sm font-bold hover:bg-primary/90">
+                    Đăng nhập
+                </button>
+
+                <button
+                        onclick="window.location.href='/register'"
+                        class="hidden sm:flex min-w-[84px] h-10 px-4 items-center justify-center rounded-lg bg-[#3c2348] text-white text-sm font-bold hover:bg-[#3c2348]/80">
+                    Đăng ký
+                </button>
+            </div>
+
+            <!-- Khi đã đăng nhập -->
+            <div sec:authorize="isAuthenticated()" class="relative flex items-center gap-3">
+
+                <!-- Thông tin user hiển thị trên navbar -->
+                <div class="hidden sm:flex flex-col justify-center leading-tight text-right">
+                    <!-- Tên -->
+                    <p class="text-white text-sm font-semibold"
+                       th:text="${#authentication.principal.fullName}">
+                        Hồ Khả Mừng
+                    </p>
+
+                    <div class="flex items-center gap-1 text-yellow-300" th:if="${navIsUser}">
+                        <span class="material-symbols-outlined text-sm">military_tech</span>
+                        <span>Points:</span>
+                        <span th:text="${navPoint}">0</span>
+                    </div>
+
+                    <div class="italic text-[11px] text-slate-300" th:if="${!navIsUser}">
+                        (Tài khoản hệ thống)
+                    </div>
+
+
+                </div>
+
+                <!-- Dropdown -->
+                <div id="userDropdown"
+                     class="absolute right-0 top-12 w-52 rounded-lg bg-[#2b1933] border border-white/10 shadow-lg py-3 hidden z-50
+            flex flex-col gap-1">
+
+                    <!-- Staff -->
+                    <button sec:authorize="hasRole('STAFF')"
+                            onclick="window.location.href='/staff/showtimes'"
+                            class="flex items-center gap-3 w-full text-left px-4 py-3 text-sm text-white hover:bg-[#3c2348] transition">
+                        <span class="material-symbols-outlined text-primary">support_agent</span>
+                        Trang nhân viên
+                    </button>
+
+                    <!-- Admin -->
+                    <button sec:authorize="hasRole('ADMIN')"
+                            onclick="window.location.href='/admin/movies'"
+                            class="flex items-center gap-3 w-full text-left px-4 py-3 text-sm text-white hover:bg-[#3c2348] transition">
+                        <span class="material-symbols-outlined text-red-300">admin_panel_settings</span>
+                        Trang admin
+                    </button>
+
+                    <div class="border-t border-white/10 my-1"></div>
+
+                    <!-- Mã của tôi -->
+                    <button onclick="window.location.href='/my-promotions'"
+                            class="flex items-center gap-3 w-full text-left px-4 py-3 text-sm text-white hover:bg-[#3c2348] transition">
+                        <span class="material-symbols-outlined text-yellow-300">redeem</span>
+                        Mã của tôi
+                    </button>
+
+                    <!-- Tài khoản -->
+                    <button onclick="window.location.href='/account/profile'"
+                            class="flex items-center gap-3 w-full text-left px-4 py-3 text-sm text-white hover:bg-[#3c2348] transition">
+                        <span class="material-symbols-outlined text-blue-300">person</span>
+                        Tài khoản
+                    </button>
+
+                    <form action="/logout" method="post">
+<!--                        <input type="hidden" name="_csrf" value="${_csrf.token}">-->
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <button type="submit"
+                                class="flex items-center gap-3 w-full text-left px-4 py-3 text-sm text-red-300 hover:bg-[#3c2348] transition">
+                            <span class="material-symbols-outlined text-red-300">logout</span>
+                            Đăng xuất
+                        </button>
+                    </form>
+
+
+                </div>
+
+
+                <button id="userMenuButton"
+                        type="button"
+                        class="focus:outline-none rounded-full">
+
+                    <!-- Có avatarUrl: dùng ảnh Cloudinary -->
+                    <div th:if="${#authentication.principal.avatarUrl != null}"
+                         class="rounded-full size-10 overflow-hidden bg-center bg-cover">
+                        <img th:src="${#authentication.principal.avatarUrl}"
+                             alt="Avatar"
+                             class="w-full h-full object-cover">
+                    </div>
+
+                    <!-- Không có avatarUrl: fallback dùng UI Avatars -->
+                    <div th:if="${#authentication.principal.avatarUrl == null}"
+                         class="rounded-full size-10 overflow-hidden bg-center bg-cover">
+                        <img th:src="${'https://ui-avatars.com/api/?name='
+                      + #strings.replace(#authentication.principal.fullName, ' ', '+')
+                      + '&background=random'}"
+                             alt="Avatar"
+                             class="w-full h-full object-cover">
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Script để toggle dropdown (nếu chưa có ở file khác) -->
+<script>
+    const userMenuButton = document.getElementById('userMenuButton');
+    const userDropdown   = document.getElementById('userDropdown');
+
+    userMenuButton?.addEventListener('click', () => {
+        userDropdown.classList.toggle('hidden');
+    });
+
+    // Đóng dropdown khi click bên ngoài
+    document.addEventListener('click', (e) => {
+        if (!userMenuButton?.contains(e.target) && !userDropdown?.contains(e.target)) {
+            userDropdown.classList.add('hidden');
+        }
+    });
+</script>
+
+
+</body>
+</html>

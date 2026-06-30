@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xác Thực OTP - CinemaGo</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,0" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#a413ec",
+            "background-light": "#f7f6f8",
+            "background-dark": "#1c1022",
+          },
+          fontFamily: {
+            display: ["Be Vietnam Pro", "sans-serif"]
+          },
+        },
+      },
+    }
+  </script>
+</head>
+
+<body class="bg-background-dark font-display text-gray-200 min-h-screen flex flex-col">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow flex items-center justify-center px-4 py-12">
+  <div class="w-full max-w-lg bg-[#2a1833] p-8 rounded-xl shadow-lg border border-white/10">
+    <h1 class="text-2xl font-bold text-center mb-2">Xác thực OTP</h1>
+    <p class="text-center text-sm text-gray-400 mb-6">
+      Nhập mã OTP đã gửi tới email để hoàn tất đăng ký
+    </p>
+
+    <!-- Success message -->
+    <div th:if="${message}"
+         class="mb-4 rounded-lg bg-emerald-500/10 border border-emerald-500/40 text-emerald-300 px-4 py-3 text-sm">
+      <span th:text="${message}"></span>
+    </div>
+
+    <!-- Error message -->
+    <div th:if="${error_message}"
+         class="mb-4 rounded-lg bg-red-500/10 border border-red-500/40 text-red-300 px-4 py-3 text-sm">
+      <span th:text="${error_message}"></span>
+    </div>
+
+    <!-- Verify OTP form -->
+    <form th:action="@{/register/verify-otp}"
+          th:object="${otpForm}"
+          method="post"
+          class="space-y-4">
+
+      <!-- Email -->
+      <div>
+        <label class="block text-sm font-medium mb-1">Email</label>
+        <input type="email"
+               th:field="*{email}"
+               readonly
+               class="w-full rounded-lg bg-[#1c1022] border border-white/10 px-4 py-2 text-sm text-gray-300 cursor-not-allowed font-display"/>
+      </div>
+
+      <!-- OTP -->
+      <div>
+        <label class="block text-sm font-medium mb-1">
+          Mã OTP <span class="text-red-500">*</span>
+        </label>
+
+        <input type="text"
+               th:field="*{otp}"
+               inputmode="numeric"
+               autocomplete="one-time-code"
+               maxlength="6"
+               placeholder="Nhập mã OTP 6 chữ số"
+               class="w-full rounded-lg bg-[#1c1022] border border-white/10
+                              px-4 py-2 text-center text-xl font-semibold font-display
+                              tracking-[0.35em]
+                              placeholder:tracking-normal
+                              placeholder:text-sm
+                              placeholder:font-normal
+                              placeholder:text-gray-400
+                              focus:border-primary focus:ring-1 focus:ring-primary"/>
+
+        <p th:if="${#fields.hasErrors('otp')}"
+           th:text="${#fields.errors('otp')[0]}"
+           class="text-red-500 text-sm mt-1 min-h-5"></p>
+
+        <p class="text-xs text-gray-400 mt-1">
+          OTP có hiệu lực khoảng 5 phút
+        </p>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit"
+              class="w-full py-2 bg-primary rounded-lg font-bold hover:bg-primary/90 transition-colors">
+        Xác thực &amp; Hoàn tất đăng ký
+      </button>
+    </form>
+
+    <!-- Resend -->
+    <form th:action="@{/register/resend-otp}" method="post" class="mt-3">
+      <input type="hidden" name="email" th:value="${otpForm.email}">
+      <button type="submit"
+              class="w-full py-2 rounded-lg text-sm font-semibold
+                           border border-white/10 bg-[#1c1022] hover:bg-white/5 transition-colors">
+        Gửi lại OTP
+      </button>
+    </form>
+
+    <p class="text-center text-sm text-gray-400 mt-4">
+      Nhập sai email?
+      <a th:href="@{/register}" class="text-primary font-medium hover:underline">
+        Quay lại đăng ký
+      </a>
+    </p>
+  </div>
+</main>
+
+
+<script>
+  // auto focus OTP input
+  const otpInput = document.querySelector('input[name="otp"]');
+  if (otpInput) otpInput.focus();
+</script>
+
+</body>
+</html>

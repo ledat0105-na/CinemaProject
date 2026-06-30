@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: layout(~{::section}, ${pageTitle}, ${activeMenu})}">
+<section th:fragment="content" class="content-body">
+    <meta charset="UTF-8">
+    <meta name="_csrf" th:content="${_csrf?.token}">
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}">
+    <style>
+        :root {
+            --color-primary-bg: #1A092D;
+            --color-secondary-bg: #220B38;
+            --color-tertiary-bg: #2D1445;
+            --color-accent: #A926F7;
+            --color-text: #E0E0E0;
+            --color-text-muted: #999999;
+            --color-border: #3A1F52;
+        }
+
+        .content-section {
+            padding: 30px;
+            background-color: var(--color-primary-bg) !important;
+        }
+
+        .form-container {
+            background: linear-gradient(135deg, #2D1445 0%, #3A1F52 100%);
+            border: 2px solid var(--color-accent);
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 30px;
+            max-width: 1100px;
+        }
+
+        .form-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--color-accent);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .form-title a {
+            font-size: 15px;
+            padding: 8px 20px;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .form-group label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: var(--color-text);
+            font-size: 15px;
+            gap: 8px;
+        }
+
+        .form-group label i {
+            margin-right: 0;
+        }
+
+        .required-star {
+            color: #FF6B6B;
+            margin-left: 5px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            background-color: var(--color-tertiary-bg);
+            color: var(--color-text);
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px rgba(169, 38, 247, 0.3);
+            outline: none;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .checkbox-group,
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            padding: 15px;
+            background-color: var(--color-secondary-bg);
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+        }
+
+        .checkbox-item,
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .checkbox-item input[type="checkbox"],
+        .radio-item input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .checkbox-item label,
+        .radio-item label {
+            margin: 0;
+            cursor: pointer;
+            color: var(--color-text);
+            white-space: nowrap;
+        }
+
+        .form-actions {
+            display: flex !important;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 40px;
+            padding: 20px 0 !important;
+            border-top: 2px solid var(--color-border);
+            visibility: visible !important;
+            opacity: 1 !important;
+            position: relative !important;
+            z-index: 100 !important;
+            width: 100% !important;
+            background-color: transparent !important;
+        }
+
+        .form-actions .btn {
+            min-width: 120px !important;
+            height: 45px !important;
+            font-size: 15px !important;
+            font-weight: 600 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px !important;
+            pointer-events: auto !important;
+            cursor: pointer !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+
+        .form-actions .btn-primary {
+            background-color: var(--color-accent) !important;
+            color: white !important;
+            border: none !important;
+        }
+
+        .form-actions .btn-primary:hover {
+            background-color: #9620d6 !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 5px 15px rgba(169, 38, 247, 0.4) !important;
+        }
+
+        .form-actions .btn-secondary {
+            background-color: #555 !important;
+            color: white !important;
+            border: none !important;
+        }
+
+        .form-actions .btn-secondary:hover {
+            background-color: #444 !important;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background-color: var(--color-accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #9620d6;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #555;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #444;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--color-accent);
+            margin-top: 30px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--color-accent);
+        }
+
+        /* Promotion specific styles */
+        .image-preview-container {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .image-preview {
+            width: 250px;
+            height: 150px;
+            object-fit: cover;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            display: none;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .file-input-button {
+            padding: 12px 20px;
+            background-color: var(--color-tertiary-bg);
+            border: 1px solid var(--color-border);
+            color: var(--color-text);
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-block;
+            width: fit-content;
+            transition: all 0.3s;
+            position: relative;
+            z-index: 1;
+            pointer-events: auto;
+        }
+
+        .file-input-button:hover {
+            background-color: var(--color-accent);
+            border-color: var(--color-accent);
+        }
+
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .file-input-wrapper label {
+            pointer-events: none;
+        }
+
+        .file-name {
+            color: var(--color-text-muted);
+            font-size: 0.875rem;
+        }
+
+        .date-dropdowns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .date-dropdowns .time-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .date-dropdowns .date-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .date-dropdowns select {
+            flex: 1;
+            padding: 12px 15px;
+            background-color: var(--color-tertiary-bg);
+            border: 1px solid var(--color-border);
+            color: var(--color-text);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .date-dropdowns select:focus {
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px rgba(169, 38, 247, 0.3);
+            outline: none;
+        }
+
+        .discount-type-selector {
+            margin-bottom: 15px;
+        }
+
+        .discount-type-selector label {
+            margin-bottom: 0;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .text-danger {
+            color: #dc3545;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .invalid-feedback {
+            display: none;
+            color: #dc3545;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .was-validated .form-control:invalid ~ .invalid-feedback,
+        .was-validated select:invalid ~ .invalid-feedback,
+        .form-control.is-invalid ~ .invalid-feedback,
+        select.is-invalid ~ .invalid-feedback {
+            display: block;
+        }
+
+        .was-validated #startDateGroup .date-select:invalid ~ .invalid-feedback-date,
+        .was-validated #startDateGroup .date-select.is-invalid ~ .invalid-feedback-date,
+        #startDateGroup .date-select.is-invalid ~ .invalid-feedback-date,
+        .was-validated #endDateGroup .date-select:invalid ~ .invalid-feedback-date,
+        .was-validated #endDateGroup .date-select.is-invalid ~ .invalid-feedback-date,
+        #endDateGroup .date-select.is-invalid ~ .invalid-feedback-date {
+            display: block;
+        }
+
+        .was-validated .form-control:invalid,
+        .was-validated select:invalid,
+        .form-control.is-invalid,
+        select.is-invalid {
+            border-color: #dc3545;
+        }
+
+        /* Flatpickr Styles */
+        .flatpickr-calendar {
+            background-color: var(--color-tertiary-bg) !important;
+            border: 1px solid var(--color-border) !important;
+            color: var(--color-text) !important;
+        }
+
+        .flatpickr-months {
+            background-color: var(--color-secondary-bg) !important;
+            border-bottom: 1px solid var(--color-border) !important;
+        }
+
+        .flatpickr-month {
+            color: var(--color-text) !important;
+        }
+
+        .flatpickr-weekdays {
+            background-color: var(--color-secondary-bg) !important;
+        }
+
+        .flatpickr-weekday {
+            color: var(--color-text) !important;
+        }
+
+        .flatpickr-day {
+            color: var(--color-text) !important;
+        }
+
+        .flatpickr-day:hover {
+            background: var(--color-accent) !important;
+            border-color: var(--color-accent) !important;
+        }
+
+        .flatpickr-day.selected,
+        .flatpickr-day.startRange,
+        .flatpickr-day.endRange {
+            background: var(--color-accent) !important;
+            border-color: var(--color-accent) !important;
+        }
+
+        .flatpickr-day.today {
+            border-color: var(--color-accent) !important;
+        }
+
+        .flatpickr-time {
+            border-top: 1px solid var(--color-border) !important;
+            background: var(--color-tertiary-bg) !important;
+        }
+
+        .flatpickr-time input {
+            color: var(--color-text) !important;
+            background-color: var(--color-tertiary-bg) !important;
+            border: none !important;
+        }
+
+        .flatpickr-time input:hover,
+        .flatpickr-time input:focus,
+        .flatpickr-time input:active {
+            background-color: var(--color-tertiary-bg) !important;
+            color: var(--color-text) !important;
+            outline: none !important;
+            border: none !important;
+        }
+
+        .flatpickr-time .flatpickr-time-separator {
+            color: var(--color-text) !important;
+        }
+
+        .flatpickr-am-pm {
+            color: var(--color-text) !important;
+            background-color: var(--color-tertiary-bg) !important;
+        }
+
+        .flatpickr-am-pm:hover {
+            background: var(--color-accent) !important;
+        }
+
+        .flatpickr-prev-month,
+        .flatpickr-next-month {
+            color: var(--color-text) !important;
+        }
+
+        .flatpickr-prev-month:hover,
+        .flatpickr-next-month:hover {
+            color: var(--color-accent) !important;
+        }
+
+        /* Dropdown month/year selector */
+        .flatpickr-monthDropdown-months,
+        .flatpickr-monthDropdown-years {
+            background-color: var(--color-tertiary-bg) !important;
+            border: 1px solid var(--color-border) !important;
+        }
+
+        .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month:hover,
+        .flatpickr-monthDropdown-years .flatpickr-yearDropdown-year:hover {
+            background-color: var(--color-accent) !important;
+            color: white !important;
+        }
+
+        .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month.selected,
+        .flatpickr-monthDropdown-years .flatpickr-yearDropdown-year.selected {
+            background-color: var(--color-accent) !important;
+            color: white !important;
+        }
+
+        /* Month/Year dropdown options */
+        .flatpickr-monthDropdown-months option,
+        .flatpickr-yearDropdown-years option {
+            background-color: var(--color-tertiary-bg) !important;
+            color: var(--color-text) !important;
+        }
+
+        .flatpickr-monthDropdown-months option:hover,
+        .flatpickr-yearDropdown-years option:hover,
+        .flatpickr-monthDropdown-months option:checked,
+        .flatpickr-yearDropdown-years option:checked {
+            background-color: var(--color-accent) !important;
+            color: white !important;
+        }
+
+        /* Flatpickr dropdown menu */
+        .flatpickr-calendar .flatpickr-monthDropdown-months,
+        .flatpickr-calendar .flatpickr-yearDropdown-years {
+            background-color: var(--color-tertiary-bg) !important;
+        }
+
+        .flatpickr-calendar .flatpickr-monthDropdown-months:hover,
+        .flatpickr-calendar .flatpickr-yearDropdown-years:hover {
+            background-color: var(--color-accent) !important;
+            color: white !important;
+        }
+
+        /* Select dropdown styling */
+        select.flatpickr-monthDropdown-months,
+        select.flatpickr-yearDropdown-years {
+            background-color: var(--color-tertiary-bg) !important;
+            color: var(--color-text) !important;
+            border: 1px solid var(--color-border) !important;
+        }
+
+        select.flatpickr-monthDropdown-months:focus,
+        select.flatpickr-yearDropdown-years:focus {
+            border-color: var(--color-accent) !important;
+            outline: none !important;
+        }
+
+        /* General flatpickr dropdown styling */
+        .flatpickr-calendar select,
+        .flatpickr-calendar .flatpickr-monthDropdown-months,
+        .flatpickr-calendar .flatpickr-yearDropdown-years {
+            background-color: var(--color-tertiary-bg) !important;
+            color: var(--color-text) !important;
+        }
+
+        .flatpickr-calendar select option {
+            background-color: var(--color-tertiary-bg) !important;
+            color: var(--color-text) !important;
+        }
+
+        .flatpickr-calendar select option:hover,
+        .flatpickr-calendar select option:checked,
+        .flatpickr-calendar select option:focus {
+            background-color: var(--color-accent) !important;
+            color: white !important;
+        }
+
+        /* Dropdown menu items */
+        .flatpickr-monthDropdown-month,
+        .flatpickr-yearDropdown-year {
+            color: var(--color-text) !important;
+        }
+
+        .flatpickr-monthDropdown-month:hover,
+        .flatpickr-yearDropdown-year:hover,
+        .flatpickr-monthDropdown-month.selected,
+        .flatpickr-yearDropdown-year.selected {
+            background-color: var(--color-accent) !important;
+            color: white !important;
+        }
+    </style>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/vn.js"></script>
+    <script>
+        // Customize Vietnamese locale to use numbers for months
+        if (flatpickr && flatpickr.l10ns && flatpickr.l10ns.vn) {
+            flatpickr.l10ns.vn.months = {
+                shorthand: ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12"],
+                longhand: ["Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6", 
+                          "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"]
+            };
+        }
+    </script>
+
+    <div class="form-container">
+        <div th:if="${success}" class="alert alert-success"
+             style="background-color: #4CAF50; color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${success}"></span>
+        </div>
+        <div th:if="${error}" class="alert alert-error"
+             style="background-color: #f44336; color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-exclamation-circle"></i>
+            <span th:text="${error}"></span>
+        </div>
+
+        <h2 class="form-title">
+            <span>
+                <i class="fas fa-tag" style="margin-right: 10px;"></i>
+                Thêm mã khuyến mãi mới
+            </span>
+            <a th:href="@{/admin/promotions}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </h2>
+
+        <form th:action="@{/admin/promotions/save}" th:object="${promotion}" method="post" enctype="multipart/form-data"
+              class="needs-validation" novalidate>
+            <input type="hidden" name="_csrf" th:value="${_csrf.token}" th:if="${_csrf != null}">
+
+            <!-- ==================== Thông tin cơ bản ====================  -->
+            <h3 class="section-title">Thông tin cơ bản</h3>
+
+            <div class="form-group">
+                <label>
+                    <i class="fas fa-image"></i> Hình ảnh <span class="required-star">*</span>
+                </label>
+                <div class="image-preview-container">
+                    <img id="imagePreview" class="image-preview" alt="Promotion Image" style="display: none;">
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <div style="position: relative; display: inline-block;">
+                            <input type="file" id="imageFileInput" name="imageFile" accept="image/*" required
+                                   style="position: absolute; width: 0.1px; height: 0.1px; opacity: 0; overflow: hidden; z-index: -1;">
+                            <label for="imageFileInput" class="file-input-button"
+                                   style="cursor: pointer; margin: 0; padding: 10px 20px; background-color: var(--color-accent); color: white; border-radius: 5px; display: inline-block;">
+                                <i class="fas fa-upload"></i> Chọn ảnh
+                            </label>
+                        </div>
+                        <span class="file-name" id="fileName"
+                              style="color: var(--color-text-muted); font-size: 14px;">Không có tệp nào được chọn</span>
+                    </div>
+                </div>
+                <div th:if="${#fields.hasErrors('imageUrl')}" class="text-danger">
+                    <span th:errors="*{imageUrl}"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <i class="fas fa-heading"></i> Tiêu đề <span class="required-star">*</span>
+                </label>
+                <input type="text" id="name" name="name" class="form-control" th:field="*{name}"
+                       placeholder="Nhập tiêu đề mã khuyến mãi" required maxlength="100">
+                <div class="invalid-feedback">Vui lòng nhập tiêu đề</div>
+                <div th:if="${#fields.hasErrors('name')}" class="text-danger">
+                    <span th:errors="*{name}"></span>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-calendar-alt"></i> Thời gian bắt đầu <span class="required-star">*</span>
+                    </label>
+                    <input type="text" id="startDateTime" class="form-control" required
+                           placeholder="Chọn ngày và giờ bắt đầu">
+                    <input type="hidden" id="startDate" name="startDate">
+                    <div class="invalid-feedback">Vui lòng chọn thời gian bắt đầu</div>
+                    <div th:if="${#fields.hasErrors('startDate')}" class="text-danger">
+                        <span th:errors="*{startDate}"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-calendar-times"></i> Thời gian kết thúc <span class="required-star">*</span>
+                    </label>
+                    <input type="text" id="endDateTime" class="form-control" required
+                           placeholder="Chọn ngày và giờ kết thúc">
+                    <input type="hidden" id="endDate" name="endDate">
+                    <div class="invalid-feedback">Vui lòng chọn thời gian kết thúc</div>
+                    <div th:if="${#fields.hasErrors('endDate')}" class="text-danger">
+                        <span th:errors="*{endDate}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== Mức giảm giá ====================  -->
+            <h3 class="section-title">Mức giảm giá</h3>
+
+            <div class="form-group">
+                <label>
+                    <i class="fas fa-percent"></i> Loại giảm giá <span class="required-star">*</span>
+                </label>
+                <div class="discount-type-selector">
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" name="discountType" value="percent" id="discountTypePercent" checked>
+                            <label for="discountTypePercent">Phần trăm (%)</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="discountType" value="amount" id="discountTypeAmount">
+                            <label for="discountTypeAmount">VNĐ</label>
+                        </div>
+                    </div>
+                </div>
+                <div id="discountPercentInput" style="margin-top: 15px;">
+                    <input type="number" id="discountPercentage" name="discountPercentage" class="form-control"
+                           th:field="*{discountPercentage}" placeholder="Nhập số phần trăm giảm giá" min="0" max="100"
+                           step="1" required>
+                    <div class="invalid-feedback">Vui lòng nhập phần trăm giảm giá</div>
+                    <div th:if="${#fields.hasErrors('discountPercentage')}" class="text-danger">
+                        <span th:errors="*{discountPercentage}"></span>
+                    </div>
+                </div>
+                <div id="discountAmountInput" style="display: none; margin-top: 15px;">
+                    <div style="position: relative;">
+                        <input type="text" id="discountAmount" class="form-control"
+                               placeholder="Nhập số tiền giảm giá"
+                               style="padding-right: 60px;">
+                        <span style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--color-text-muted); font-weight: 600;">
+                            VNĐ
+                        </span>
+                    </div>
+                    <input type="hidden" id="discountAmountHidden" name="discountAmount" value="">
+                    <div class="invalid-feedback">Vui lòng nhập mức giảm giá</div>
+                    <div th:if="${#fields.hasErrors('discountAmount')}" class="text-danger">
+                        <span th:errors="*{discountAmount}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== Số lượng mã ====================  -->
+            <div class="form-group">
+                <label>
+                    <i class="fas fa-ticket-alt"></i> Số lượng mã khuyến mãi <span class="required-star">*</span>
+                </label>
+                <input type="number" id="totalQuantity" name="totalQuantity" class="form-control"
+                       th:field="*{totalQuantity}" placeholder="Nhập số lượng mã khuyến mãi" min="1" required>
+                <small style="color: var(--color-text-muted); font-size: 12px; display: block; margin-top: 5px;">
+                </small>
+                <div class="invalid-feedback">Vui lòng nhập số lượng mã</div>
+                <div th:if="${#fields.hasErrors('totalQuantity')}" class="text-danger">
+                    <span th:errors="*{totalQuantity}"></span>
+                </div>
+            </div>
+
+            <!-- Code Prefix Field -->
+            <div class="form-group">
+                <label>
+                    <i class="fas fa-code"></i> Mẫu mã code <span class="required-star">*</span>
+                </label>
+                <input type="text" id="codePrefix" name="codePrefix" class="form-control" th:field="*{codePrefix}"
+                       placeholder="Ví dụ: KHUYENMAI- hoặc SALE2025-" required maxlength="20">
+                <small style="color: var(--color-text-muted); font-size: 12px; display: block; margin-top: 5px;">
+                    VD: KHUYENMAI, SALE
+                </small>
+                <div class="invalid-feedback">Vui lòng nhập mẫu mã code</div>
+                <div th:if="${#fields.hasErrors('codePrefix')}" class="text-danger">
+                    <span th:errors="*{codePrefix}"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <i class="fas fa-align-left"></i> Chi tiết
+                </label>
+                <textarea id="description" name="description" class="form-control" th:field="*{description}"
+                          placeholder="Nhập chi tiết mã khuyến mãi..." maxlength="255"></textarea>
+                <div th:if="${#fields.hasErrors('description')}" class="text-danger">
+                    <span th:errors="*{description}"></span>
+                </div>
+            </div>
+
+
+            <!-- ==================== Form Actions ====================  -->
+            <div class="form-actions">
+                <a th:href="@{/admin/promotions}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+                <button type="submit" class="btn btn-primary" id="submitBtn">
+                    <i class="fas fa-save"></i> Lưu lại
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function handleFileChange(e) {
+            var file = e.target.files[0];
+            var fileNameSpan = document.getElementById('fileName');
+            var imagePreview = document.getElementById('imagePreview');
+
+            if (fileNameSpan) {
+                fileNameSpan.textContent = file ? file.name : 'Không có tệp nào được chọn';
+            }
+
+            if (file && imagePreview) {
+                var reader = new FileReader();
+                reader.onload = function (ev) {
+                    imagePreview.src = ev.target.result;
+                    imagePreview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function initFileInput() {
+            var fileInput = document.getElementById('imageFileInput');
+            if (fileInput) {
+                fileInput.addEventListener('change', handleFileChange);
+            }
+        }
+
+        function updateDiscountInputs() {
+            var percentRadio = document.getElementById('discountTypePercent');
+            var amountRadio = document.getElementById('discountTypeAmount');
+            var percentBox = document.getElementById('discountPercentInput');
+            var amountBox = document.getElementById('discountAmountInput');
+            var percentInput = document.getElementById('discountPercentage');
+            var amountInput = document.getElementById('discountAmount');
+            var amountHidden = document.getElementById('discountAmountHidden');
+
+            if (percentRadio && percentRadio.checked) {
+                if (percentBox) percentBox.style.display = 'block';
+                if (amountBox) amountBox.style.display = 'none';
+                if (amountInput) {
+                    amountInput.removeAttribute('required');
+                    amountInput.value = '';
+                }
+                if (amountHidden) amountHidden.value = '';
+                if (percentInput) percentInput.setAttribute('required', 'required');
+            } else if (amountRadio && amountRadio.checked) {
+                if (percentBox) percentBox.style.display = 'none';
+                if (amountBox) amountBox.style.display = 'block';
+                if (percentInput) {
+                    percentInput.removeAttribute('required');
+                    percentInput.value = '';
+                }
+                if (amountInput) amountInput.setAttribute('required', 'required');
+            }
+        }
+
+        function formatCurrency(input) {
+            if (!input) return;
+            
+            var cursorPos = input.selectionStart;
+            var originalValue = input.value;
+            var valueBeforeCursor = originalValue.substring(0, cursorPos);
+ 
+            // Loại bỏ tất cả ký tự không phải số
+            var value = originalValue.replace(/[^\d]/g, '');
+
+            if (value) {
+                // Format với dấu phẩy phân cách hàng nghìn
+                var formatted = value.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                input.value = formatted;
+                
+                // Tính lại vị trí cursor sau khi format
+                var numericBeforeCursor = valueBeforeCursor.replace(/[^\d]/g, '');
+                var formattedBeforeCursor = numericBeforeCursor.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                var newCursorPos = formattedBeforeCursor.length;
+                
+                // Đảm bảo cursor không vượt quá độ dài
+                if (newCursorPos > formatted.length) {
+                    newCursorPos = formatted.length;
+                }
+                
+                input.setSelectionRange(newCursorPos, newCursorPos);
+                
+                // Cập nhật hidden input với giá trị số nguyên
+                var hiddenInput = document.getElementById('discountAmountHidden');
+                if (hiddenInput) {
+                    hiddenInput.value = value;
+                }
+            } else {
+                input.value = '';
+                var hiddenInput = document.getElementById('discountAmountHidden');
+                if (hiddenInput) {
+                    hiddenInput.value = '';
+                }
+            }
+        }
+
+        function initCurrencyFormatting() {
+            var discountAmountInput = document.getElementById('discountAmount');
+            var hiddenInput = document.getElementById('discountAmountHidden');
+            
+            if (discountAmountInput && hiddenInput) {
+                discountAmountInput.addEventListener('input', function(e) {
+                    formatCurrency(this);
+                });
+
+                discountAmountInput.addEventListener('blur', function() {
+                    formatCurrency(this);
+                });
+                
+                discountAmountInput.addEventListener('keypress', function(e) {
+                    if ([46, 8, 9, 27, 13].indexOf(e.keyCode) !== -1 ||
+                        (e.keyCode === 65 && e.ctrlKey === true) ||
+                        (e.keyCode === 67 && e.ctrlKey === true) ||
+                        (e.keyCode === 86 && e.ctrlKey === true) ||
+                        (e.keyCode === 88 && e.ctrlKey === true)) {
+                        return;
+                    }
+                    if ((e.shiftKey || (e.keyCode < 48 || e.keyCode > 57)) && (e.keyCode < 96 || e.keyCode > 105)) {
+                        e.preventDefault();
+                    }
+                });
+            }
+        }
+
+        function handleDateTimeInputs() {
+            var startDateTime = document.getElementById('startDateTime');
+            var endDateTime = document.getElementById('endDateTime');
+            var startDateHidden = document.getElementById('startDate');
+            var endDateHidden = document.getElementById('endDate');
+            var startFlatpickr = null;
+            var endFlatpickr = null;
+
+            if (startDateTime && startDateHidden) {
+                startFlatpickr = flatpickr(startDateTime, {
+                    enableTime: true,
+                    dateFormat: "d/m/Y H:i",
+                    time_24hr: true,
+                    locale: "vn",
+                    minuteIncrement: 1,
+                    allowInput: true,
+                    onChange: function(selectedDates, dateStr, instance) {
+                        if (selectedDates.length > 0) {
+                            var date = selectedDates[0];
+                            var year = date.getFullYear();
+                            var month = String(date.getMonth() + 1).padStart(2, '0');
+                            var day = String(date.getDate()).padStart(2, '0');
+                            var hours = String(date.getHours()).padStart(2, '0');
+                            var minutes = String(date.getMinutes()).padStart(2, '0');
+                            startDateHidden.value = year + '-' + month + '-' + day + ' ' + hours + ':' + minutes;
+                            startDateTime.classList.remove('is-invalid');
+                            
+                            // Lưu giá trị hiện tại của endDateTime trước khi set minDate
+                            var currentEndDate = null;
+                            var currentEndDateStr = null;
+                            if (endFlatpickr && endFlatpickr.selectedDates.length > 0) {
+                                currentEndDate = endFlatpickr.selectedDates[0];
+                                // Lưu cả string format để restore
+                                var endYear = currentEndDate.getFullYear();
+                                var endMonth = String(currentEndDate.getMonth() + 1).padStart(2, '0');
+                                var endDay = String(currentEndDate.getDate()).padStart(2, '0');
+                                var endHours = String(currentEndDate.getHours()).padStart(2, '0');
+                                var endMinutes = String(currentEndDate.getMinutes()).padStart(2, '0');
+                                currentEndDateStr = endYear + '-' + endMonth + '-' + endDay + ' ' + endHours + ':' + endMinutes;
+                            } else if (endDateHidden && endDateHidden.value) {
+                                currentEndDateStr = endDateHidden.value;
+                                try {
+                                    currentEndDate = new Date(endDateHidden.value.replace(' ', 'T'));
+                                } catch (e) {
+                                    currentEndDate = null;
+                                }
+                            }
+                            
+                            // Set minDate cho endDateTime
+                            if (endFlatpickr) {
+                                // Tạm thời disable minDate để set giá trị
+                                var originalMinDate = endFlatpickr.config.minDate;
+                                endFlatpickr.set('minDate', null);
+                                
+                                // Khôi phục giá trị hiện tại nếu có (giữ nguyên giờ kết thúc)
+                                if (currentEndDate && currentEndDateStr) {
+                                    endFlatpickr.setDate(currentEndDate, false);
+                                    // Đảm bảo hidden input cũng được cập nhật
+                                    if (endDateHidden) {
+                                        endDateHidden.value = currentEndDateStr;
+                                    }
+                                }
+                                
+                                // Sau đó mới set minDate (sẽ không ảnh hưởng đến giá trị đã set)
+                                endFlatpickr.set('minDate', selectedDates[0]);
+                            }
+                            
+                            // Chỉ validate, không xóa giá trị
+                            updateDateValidation();
+                        }
+                    }
+                });
+            }
+
+            if (endDateTime && endDateHidden) {
+                var minDateOption = null;
+                if (startFlatpickr && startFlatpickr.selectedDates.length > 0) {
+                    minDateOption = startFlatpickr.selectedDates[0];
+                }
+                
+                var endConfig = {
+                    enableTime: true,
+                    dateFormat: "d/m/Y H:i",
+                    time_24hr: true,
+                    locale: "vn",
+                    minuteIncrement: 1,
+                    allowInput: true,
+                    onChange: function(selectedDates, dateStr, instance) {
+                        if (selectedDates.length > 0) {
+                            var date = selectedDates[0];
+                            var year = date.getFullYear();
+                            var month = String(date.getMonth() + 1).padStart(2, '0');
+                            var day = String(date.getDate()).padStart(2, '0');
+                            var hours = String(date.getHours()).padStart(2, '0');
+                            var minutes = String(date.getMinutes()).padStart(2, '0');
+                            endDateHidden.value = year + '-' + month + '-' + day + ' ' + hours + ':' + minutes;
+                            endDateTime.classList.remove('is-invalid');
+                            updateDateValidation();
+                        }
+                    }
+                };
+                
+                if (minDateOption) {
+                    endConfig.minDate = minDateOption;
+                }
+                
+                endFlatpickr = flatpickr(endDateTime, endConfig);
+            }
+        }
+
+        function initDiscountType() {
+            var percentRadio = document.getElementById('discountTypePercent');
+            var amountRadio = document.getElementById('discountTypeAmount');
+
+            updateDiscountInputs();
+
+            if (percentRadio) percentRadio.addEventListener('change', updateDiscountInputs);
+            if (amountRadio) amountRadio.addEventListener('change', updateDiscountInputs);
+        }
+
+        function updateDateValidation() {
+            var startDateTime = document.getElementById('startDateTime');
+            var endDateTime = document.getElementById('endDateTime');
+            var startDateHidden = document.getElementById('startDate');
+            var endDateHidden = document.getElementById('endDate');
+
+            if (!startDateTime || !endDateTime || !startDateHidden || !endDateHidden) {
+                return true;
+            }
+
+            // Kiểm tra nếu có giá trị trong input hiển thị nhưng chưa có trong hidden, thì parse và set vào hidden
+            if (startDateTime.value && !startDateHidden.value) {
+                // Thử parse giá trị từ input hiển thị (format: d/m/Y H:i)
+                try {
+                    var parts = startDateTime.value.split(' ');
+                    if (parts.length === 2) {
+                        var datePart = parts[0].split('/');
+                        var timePart = parts[1].split(':');
+                        if (datePart.length === 3 && timePart.length === 2) {
+                            var day = parseInt(datePart[0]);
+                            var month = parseInt(datePart[1]);
+                            var year = parseInt(datePart[2]);
+                            var hours = parseInt(timePart[0]);
+                            var minutes = parseInt(timePart[1]);
+                            var parsedDate = new Date(year, month - 1, day, hours, minutes);
+                            if (!isNaN(parsedDate.getTime())) {
+                                var yearStr = parsedDate.getFullYear();
+                                var monthStr = String(parsedDate.getMonth() + 1).padStart(2, '0');
+                                var dayStr = String(parsedDate.getDate()).padStart(2, '0');
+                                var hoursStr = String(parsedDate.getHours()).padStart(2, '0');
+                                var minutesStr = String(parsedDate.getMinutes()).padStart(2, '0');
+                                startDateHidden.value = yearStr + '-' + monthStr + '-' + dayStr + ' ' + hoursStr + ':' + minutesStr;
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.error('Error parsing startDateTime:', e);
+                }
+            }
+            
+            if (!startDateHidden.value || !startDateTime.value) {
+                startDateTime.classList.add('is-invalid');
+                return false;
+            } else {
+                startDateTime.classList.remove('is-invalid');
+            }
+
+            // Kiểm tra nếu có giá trị trong input hiển thị nhưng chưa có trong hidden, thì parse và set vào hidden
+            if (endDateTime.value && !endDateHidden.value) {
+                // Thử parse giá trị từ input hiển thị (format: d/m/Y H:i)
+                try {
+                    var parts = endDateTime.value.split(' ');
+                    if (parts.length === 2) {
+                        var datePart = parts[0].split('/');
+                        var timePart = parts[1].split(':');
+                        if (datePart.length === 3 && timePart.length === 2) {
+                            var day = parseInt(datePart[0]);
+                            var month = parseInt(datePart[1]);
+                            var year = parseInt(datePart[2]);
+                            var hours = parseInt(timePart[0]);
+                            var minutes = parseInt(timePart[1]);
+                            var parsedDate = new Date(year, month - 1, day, hours, minutes);
+                            if (!isNaN(parsedDate.getTime())) {
+                                var yearStr = parsedDate.getFullYear();
+                                var monthStr = String(parsedDate.getMonth() + 1).padStart(2, '0');
+                                var dayStr = String(parsedDate.getDate()).padStart(2, '0');
+                                var hoursStr = String(parsedDate.getHours()).padStart(2, '0');
+                                var minutesStr = String(parsedDate.getMinutes()).padStart(2, '0');
+                                endDateHidden.value = yearStr + '-' + monthStr + '-' + dayStr + ' ' + hoursStr + ':' + minutesStr;
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.error('Error parsing endDateTime:', e);
+                }
+            }
+            
+            if (!endDateHidden.value || !endDateTime.value) {
+                endDateTime.classList.add('is-invalid');
+                return false;
+            } else {
+                endDateTime.classList.remove('is-invalid');
+            }
+
+            if (startDateHidden.value && endDateHidden.value) {
+                var start = new Date(startDateHidden.value.replace(' ', 'T'));
+                var end = new Date(endDateHidden.value.replace(' ', 'T'));
+                
+                // Chỉ validate: end phải lớn hơn start (cho phép bất kỳ giờ nào)
+                if (end <= start) {
+                    endDateTime.classList.add('is-invalid');
+                    var feedback = endDateTime.nextElementSibling;
+                    if (feedback && feedback.classList.contains('invalid-feedback')) {
+                        feedback.textContent = 'Thời gian kết thúc phải sau thời gian bắt đầu';
+                        feedback.style.display = 'block';
+                    }
+                    return false;
+                } else {
+                    endDateTime.classList.remove('is-invalid');
+                    var feedback = endDateTime.nextElementSibling;
+                    if (feedback && feedback.classList.contains('invalid-feedback')) {
+                        feedback.style.display = 'none';
+                    }
+                }
+            }
+            return true;
+        }
+
+        function syncDateTimeValues() {
+            // Đảm bảo hidden inputs được sync từ flatpickr values trước khi submit
+            var startDateTime = document.getElementById('startDateTime');
+            var endDateTime = document.getElementById('endDateTime');
+            var startDateHidden = document.getElementById('startDate');
+            var endDateHidden = document.getElementById('endDate');
+            
+            // Sync startDateTime
+            if (startDateTime && startDateTime.value && (!startDateHidden || !startDateHidden.value)) {
+                // Lấy giá trị từ flatpickr instance nếu có
+                var startInput = startDateTime._flatpickr;
+                if (startInput && startInput.selectedDates.length > 0) {
+                    var date = startInput.selectedDates[0];
+                    var year = date.getFullYear();
+                    var month = String(date.getMonth() + 1).padStart(2, '0');
+                    var day = String(date.getDate()).padStart(2, '0');
+                    var hours = String(date.getHours()).padStart(2, '0');
+                    var minutes = String(date.getMinutes()).padStart(2, '0');
+                    if (startDateHidden) {
+                        startDateHidden.value = year + '-' + month + '-' + day + ' ' + hours + ':' + minutes;
+                    }
+                } else {
+                    // Parse từ input value nếu không có flatpickr instance
+                    try {
+                        var parts = startDateTime.value.split(' ');
+                        if (parts.length === 2) {
+                            var datePart = parts[0].split('/');
+                            var timePart = parts[1].split(':');
+                            if (datePart.length === 3 && timePart.length === 2) {
+                                var day = parseInt(datePart[0]);
+                                var month = parseInt(datePart[1]);
+                                var year = parseInt(datePart[2]);
+                                var hours = parseInt(timePart[0]);
+                                var minutes = parseInt(timePart[1]);
+                                var parsedDate = new Date(year, month - 1, day, hours, minutes);
+                                if (!isNaN(parsedDate.getTime()) && startDateHidden) {
+                                    var yearStr = parsedDate.getFullYear();
+                                    var monthStr = String(parsedDate.getMonth() + 1).padStart(2, '0');
+                                    var dayStr = String(parsedDate.getDate()).padStart(2, '0');
+                                    var hoursStr = String(parsedDate.getHours()).padStart(2, '0');
+                                    var minutesStr = String(parsedDate.getMinutes()).padStart(2, '0');
+                                    startDateHidden.value = yearStr + '-' + monthStr + '-' + dayStr + ' ' + hoursStr + ':' + minutesStr;
+                                }
+                            }
+                        }
+                    } catch (e) {
+                        console.error('Error syncing startDateTime:', e);
+                    }
+                }
+            }
+            
+            // Sync endDateTime
+            if (endDateTime && endDateTime.value && (!endDateHidden || !endDateHidden.value)) {
+                // Lấy giá trị từ flatpickr instance nếu có
+                var endInput = endDateTime._flatpickr;
+                if (endInput && endInput.selectedDates.length > 0) {
+                    var date = endInput.selectedDates[0];
+                    var year = date.getFullYear();
+                    var month = String(date.getMonth() + 1).padStart(2, '0');
+                    var day = String(date.getDate()).padStart(2, '0');
+                    var hours = String(date.getHours()).padStart(2, '0');
+                    var minutes = String(date.getMinutes()).padStart(2, '0');
+                    if (endDateHidden) {
+                        endDateHidden.value = year + '-' + month + '-' + day + ' ' + hours + ':' + minutes;
+                    }
+                } else {
+                    // Parse từ input value nếu không có flatpickr instance
+                    try {
+                        var parts = endDateTime.value.split(' ');
+                        if (parts.length === 2) {
+                            var datePart = parts[0].split('/');
+                            var timePart = parts[1].split(':');
+                            if (datePart.length === 3 && timePart.length === 2) {
+                                var day = parseInt(datePart[0]);
+                                var month = parseInt(datePart[1]);
+                                var year = parseInt(datePart[2]);
+                                var hours = parseInt(timePart[0]);
+                                var minutes = parseInt(timePart[1]);
+                                var parsedDate = new Date(year, month - 1, day, hours, minutes);
+                                if (!isNaN(parsedDate.getTime()) && endDateHidden) {
+                                    var yearStr = parsedDate.getFullYear();
+                                    var monthStr = String(parsedDate.getMonth() + 1).padStart(2, '0');
+                                    var dayStr = String(parsedDate.getDate()).padStart(2, '0');
+                                    var hoursStr = String(parsedDate.getHours()).padStart(2, '0');
+                                    var minutesStr = String(parsedDate.getMinutes()).padStart(2, '0');
+                                    endDateHidden.value = yearStr + '-' + monthStr + '-' + dayStr + ' ' + hoursStr + ':' + minutesStr;
+                                }
+                            }
+                        }
+                    } catch (e) {
+                        console.error('Error syncing endDateTime:', e);
+                    }
+                }
+            }
+        }
+
+        function getCsrfToken() {
+            const metaToken = document.querySelector('meta[name="_csrf"]');
+            if (metaToken && metaToken.content) {
+                return metaToken.content;
+            }
+            
+            const name = 'XSRF-TOKEN';
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                let cookie = cookies[i].trim();
+                if (cookie.indexOf(name + '=') === 0) {
+                    return decodeURIComponent(cookie.substring(name.length + 1));
+                }
+            }
+            return null;
+        }
+
+        function initFormValidation() {
+            var forms = document.querySelectorAll('.needs-validation');
+
+            Array.from(forms).forEach(function (form) {
+                form.addEventListener('submit', function (e) {
+                    const existingCsrf = form.querySelector('input[name="_csrf"]');
+                    if (!existingCsrf || !existingCsrf.value) {
+                        const csrfToken = getCsrfToken();
+                        if (csrfToken) {
+                            if (existingCsrf) {
+                                existingCsrf.value = csrfToken;
+                            } else {
+                                const csrfInput = document.createElement('input');
+                                csrfInput.type = 'hidden';
+                                csrfInput.name = '_csrf';
+                                csrfInput.value = csrfToken;
+                                form.insertBefore(csrfInput, form.firstChild);
+                            }
+                        } else {
+                            console.error('Cannot submit: CSRF token not available');
+                            e.preventDefault();
+                            alert('Lỗi bảo mật. Vui lòng thử lại.');
+                            return false;
+                        }
+                    }
+                    
+                    // Sync giá trị datetime trước khi validate
+                    syncDateTimeValues();
+                    
+                    var imageFile = document.getElementById('imageFileInput');
+                    var discountTypeAmount = document.getElementById('discountTypeAmount');
+                    var discountAmount = document.getElementById('discountAmount');
+                    var discountAmountHidden = document.getElementById('discountAmountHidden');
+
+                    if (discountTypeAmount && discountTypeAmount.checked) {
+                        if (!discountAmountHidden || !discountAmountHidden.value || discountAmountHidden.value.trim() === '') {
+                            if (discountAmount) {
+                                discountAmount.classList.add('is-invalid');
+                            }
+                            e.preventDefault();
+                            e.stopPropagation();
+                            return false;
+                        }
+                    }
+
+                    // Validate lại sau khi sync
+                    if (!imageFile || imageFile.files.length === 0 || !updateDateValidation() || !form.checkValidity()) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        return false;
+                    }
+
+                    form.classList.add('was-validated');
+                });
+
+                // Validate datetime inputs
+                var startDateTime = document.getElementById('startDateTime');
+                var endDateTime = document.getElementById('endDateTime');
+                if (startDateTime) {
+                    startDateTime.addEventListener('change', updateDateValidation);
+                    startDateTime.addEventListener('blur', updateDateValidation);
+                }
+                if (endDateTime) {
+                    endDateTime.addEventListener('change', updateDateValidation);
+                    endDateTime.addEventListener('blur', updateDateValidation);
+                }
+
+                form.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(function (el) {
+                    el.addEventListener('input', function () {
+                        if (this.value) this.classList.remove('is-invalid');
+                    });
+                });
+            });
+
+            var submitBtn = document.getElementById('submitBtn');
+            var formActions = document.querySelector('.form-actions');
+
+            if (submitBtn) {
+                submitBtn.style.display = 'inline-flex';
+                submitBtn.style.visibility = 'visible';
+                submitBtn.style.opacity = '1';
+            }
+            if (formActions) {
+                formActions.style.display = 'flex';
+                formActions.style.visibility = 'visible';
+                formActions.style.opacity = '1';
+            }
+        }
+
+        function initPage() {
+            initFileInput();
+            initDiscountType();
+            initCurrencyFormatting();
+            handleDateTimeInputs();
+            initFormValidation();
+        }
+
+        initPage();
+    </script>
+</section>
+
+</html>

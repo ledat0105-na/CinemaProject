@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Chi Tiết Phim - CinemaGo</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;900&display=swap"
+          rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,0"
+          rel="stylesheet"/>
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#a413ec",
+                        "background-light": "#f7f6f8",
+                        "background-dark": "#1c1022",
+                    },
+                    fontFamily: {
+                        "display": ["Be Vietnam Pro", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-gray-800 dark:text-gray-200">
+<div class="relative w-full">
+
+    <!-- Include Navbar Fragment -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="w-full">
+        <section class="relative w-full h-[60vh] min-h-[500px] md:h-[70vh] max-h-[800px] bg-black">
+            <div class="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-40"
+                 style="background-image: url('https://images.unsplash.com/photo-1462331940025-496dfbfc7564?q=80&w=2000&auto=format&fit=crop');"></div>
+
+            <div class="absolute inset-0 bg-gradient-to-t from-background-dark via-background-dark/80 to-transparent"></div>
+
+            <div class="relative z-10 flex items-end h-full pb-16">
+                <div class="w-full max-w-screen-2xl mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-40">
+                    <div class="flex flex-col md:flex-row items-start gap-8 w-full">
+                        <div class="w-48 md:w-64 flex-shrink-0 -mb-24 transform transition-transform hover:scale-105 duration-300">
+                            <div class="w-full bg-center bg-no-repeat aspect-[2/3] bg-cover rounded-lg shadow-2xl shadow-black/50 border border-white/10"
+                                 th:style="'background-image: url(' + ${movie.posterUrl} + ');'"></div>
+                        </div>
+
+                        <div class="text-white pt-8 max-w-3xl">
+                            <h1 class="text-4xl md:text-5xl font-black tracking-tighter leading-tight"
+                                th:text="${movie.title}"></h1>
+                            <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-white/80">
+                                <span th:text="${movie.durationMinutes} + ' phút'"></span>
+                            </div>
+                            <div class="mt-6 flex items-center gap-4">
+                                <button th:if="${movie.trailerUrl != null && !#strings.isEmpty(movie.trailerUrl)}"
+                                        onclick="openTrailerModal()"
+                                        class="flex min-w-[120px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-6 bg-white/20 text-white text-base font-bold leading-normal tracking-[0.015em] hover:bg-white/30 transition-colors backdrop-blur-sm border border-white/10">
+                                    <span class="material-symbols-outlined mr-2">play_circle</span>
+                                    <span class="truncate">Xem Trailer</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="w-full">
+            <div class="px-4 sm:px-8 md:px-16 lg:px-24 xl:px-40 max-w-screen-2xl mx-auto mt-20 md:mt-12">
+                <div class="bg-[#2b1933] p-6 rounded-xl border border-white/5">
+                    <h2 class="text-white text-2xl font-bold leading-tight tracking-[-0.015em] mb-4">Tóm tắt nội
+                        dung</h2>
+                    <p class="text-white/80 leading-relaxed text-justify" th:text="${movie.description}"></p>
+                </div>
+
+                <div class="mt-10">
+                    <h2 class="text-white text-2xl font-bold leading-tight tracking-[-0.015em] mb-6">Thông tin chi
+                        tiết</h2>
+                    <div class="space-y-4 text-white/90 text-sm md:text-base">
+                        <div class="flex flex-col sm:flex-row sm:items-baseline border-b border-white/10 pb-3">
+                            <p class="w-40 font-semibold text-white/60 shrink-0">Đạo diễn</p>
+                            <p th:text="${movie.director}"></p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:items-baseline border-b border-white/10 pb-3">
+                            <p class="w-40 font-semibold text-white/60 shrink-0">Diễn viên</p>
+                            <p th:text="${movie.actor}"></p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:items-baseline border-b border-white/10 pb-3">
+                            <p class="w-40 font-semibold text-white/60 shrink-0">Thời lượng</p>
+                            <p th:text="${movie.durationMinutes} + ' phút'"></p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:items-baseline border-b border-white/10 pb-3">
+                            <p class="w-40 font-semibold text-white/60 shrink-0">Ngày phát hành</p>
+                            <p th:text="${#temporals.format(movie.releaseDate, 'dd/MM/yyyy')}"></p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:items-baseline">
+                            <p class="w-40 font-semibold text-white/60 shrink-0">Âm thanh</p>
+                            <p th:text="${movie.language}"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lịch Chiếu -->
+            <section class="px-4 sm:px-8 md:px-16 lg:px-24 xl:px-40 max-w-screen-2xl mx-auto py-16 mt-8">
+                <h2 class="text-white text-[28px] font-bold leading-tight tracking-[-0.015em] mb-8">Lịch Chiếu</h2>
+
+                <div th:if="${cinemaShowtimes != null && !cinemaShowtimes.isEmpty()}">
+                    <!-- Loop through each cinema -->
+                    <div th:each="cinemaGroup : ${cinemaShowtimes}"
+                         class="bg-[#2b1933] rounded-xl p-6 mb-6 border border-white/5">
+                        <div class="mb-6">
+                            <h3 class="text-white text-xl font-bold mb-1" th:text="${cinemaGroup.cinemaName}">Cinema
+                                Name</h3>
+                            <p class="text-white/60 text-sm" th:text="${cinemaGroup.cinemaAddress}">Cinema Address</p>
+                        </div>
+
+                        <!-- Loop through each date -->
+                        <div th:each="dateEntry : ${cinemaGroup.showtimesByDate}" class="mb-6 last:mb-0">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="material-symbols-outlined text-primary text-xl">calendar_today</span>
+                                <h4 class="text-white font-semibold"
+                                    th:text="${#temporals.format(dateEntry.key, 'dd/MM/yyyy (EEEE)')}">Date</h4>
+                            </div>
+
+                            <!-- Loop through showtimes for this date -->
+                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+                                <a th:each="showtime : ${dateEntry.value}"
+                                   th:href="@{/booking(showtimeId=${showtime.id})}"
+                                   class="bg-[#3c2348] hover:bg-primary rounded-lg p-3 text-center transition-all duration-200 border border-white/5 hover:border-primary hover:shadow-lg hover:shadow-primary/20">
+                                    <div class="text-white font-bold text-lg"
+                                         th:text="${#temporals.format(showtime.startTime, 'HH:mm')}"></div>
+                                    <div class="text-white/60 text-xs mt-1" th:text="${showtime.roomName}"></div>
+                                    <div class="text-primary text-xs font-semibold mt-1"
+                                         th:text="${showtime.formatName}"></div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- No showtimes message -->
+                <div th:if="${cinemaShowtimes == null || cinemaShowtimes.isEmpty()}"
+                     class="bg-[#2b1933] rounded-xl p-8 text-center border border-white/5">
+                    <p class="text-white/50">Hiện tại chưa có suất chiếu nào cho phim này.</p>
+                </div>
+            </section>
+
+            <!-- Coming Soon Movies Section -->
+            <section class="px-4 sm:px-8 md:px-16 lg:px-24 xl:px-40 max-w-screen-2xl mx-auto py-16 mt-8"
+                     th:if="${comingSoonMovies != null && !comingSoonMovies.isEmpty()}">
+                <div class="flex items-center justify-between mb-8">
+                    <h2 class="text-white text-[28px] font-bold leading-tight tracking-[-0.015em]">Phim Sắp Chiếu</h2>
+                    <a href="/"
+                       class="text-primary hover:text-primary/80 text-sm font-semibold flex items-center gap-1">
+                        Xem tất cả
+                        <span class="material-symbols-outlined text-lg">arrow_forward</span>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+                    <a th:each="movie : ${comingSoonMovies}"
+                       th:href="@{/detail/{id}(id=${movie.id})}"
+                       class="group cursor-pointer">
+                        <div class="relative overflow-hidden rounded-xl aspect-[2/3] bg-[#2b1933] border border-white/5">
+                            <div class="absolute inset-0 bg-center bg-no-repeat bg-cover transition-transform duration-300 group-hover:scale-110"
+                                 th:style="${movie.posterUrl != null && !#strings.isEmpty(movie.posterUrl) ? 'background-image: url(' + movie.posterUrl + ');' : 'background-image: url(https://via.placeholder.com/300x450?text=No+Poster);'}">
+                            </div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                                <div class="flex items-center justify-center gap-2 bg-primary/90 backdrop-blur-sm rounded-lg py-2 px-4">
+                                    <span class="material-symbols-outlined text-white text-lg">info</span>
+                                    <span class="text-white text-sm font-bold">Chi tiết</span>
+                                </div>
+                            </div>
+                            <div class="absolute top-3 right-3 bg-yellow-500 text-black text-xs font-bold px-2 py-1 rounded-md">
+                                SẮP CHIẾU
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <h3 class="text-white font-semibold text-sm line-clamp-2 group-hover:text-primary transition-colors"
+                                th:text="${movie.title}"></h3>
+                            <p class="text-white/60 text-xs mt-1"
+                               th:text="${#temporals.format(movie.releaseDate, 'dd/MM/yyyy')}"></p>
+                        </div>
+                    </a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="bg-[#140b18] border-t border-white/10 mt-20">
+        <div class="max-w-screen-2xl mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-40 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="md:col-span-1">
+                    <div class="flex items-center gap-4 text-white">
+                        <div class="size-6 text-primary">
+                            <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M4 4H17.3334V17.3334H30.6666V30.6666H44V44H4V4Z" fill="currentColor"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-white text-xl font-bold leading-tight tracking-[-0.015em]">CinemaGo</h2>
+                    </div>
+                    <p class="mt-4 text-sm text-white/60">Trang web đặt vé xem phim hàng đầu Việt Nam.</p>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Phim</h3>
+                    <ul class="mt-4 space-y-2">
+                        <li><a class="text-sm text-white/60 hover:text-white" href="#">Phim đang chiếu</a></li>
+                        <li><a class="text-sm text-white/60 hover:text-white" href="#">Phim sắp chiếu</a></li>
+                        <li><a class="text-sm text-white/60 hover:text-white" href="#">Suất chiếu đặc biệt</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Hỗ trợ</h3>
+                    <ul class="mt-4 space-y-2">
+                        <li><a class="text-sm text-white/60 hover:text-white" href="#">Về chúng tôi</a></li>
+                        <li><a class="text-sm text-white/60 hover:text-white" href="#">Câu hỏi thường gặp</a></li>
+                        <li><a class="text-sm text-white/60 hover:text-white" href="#">Điều khoản dịch vụ</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Liên hệ</h3>
+                    <ul class="mt-4 space-y-2 text-sm text-white/60">
+                        <li>Email: support@cinemago.vn</li>
+                        <li>Hotline: 1900 1234</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-12 border-t border-white/10 pt-8 text-center text-sm text-white/50">
+                © 2024 CinemaGo. All rights reserved.
+            </div>
+        </div>
+    </footer>
+    <!-- Trailer Modal -->
+    <div id="trailerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-sm"
+         onclick="closeTrailerModal(event)">
+        <div class="relative w-full max-w-5xl mx-4" onclick="event.stopPropagation()">
+            <button onclick="closeTrailerModal()"
+                    class="absolute -top-12 right-0 text-white hover:text-primary transition-colors">
+                <span class="material-symbols-outlined text-4xl">close</span>
+            </button>
+            <div class="relative aspect-video bg-black rounded-xl overflow-hidden shadow-2xl border border-white/10">
+                <iframe id="trailerIframe" class="w-full h-full" src="" frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen></iframe>
+            </div>
+            <p class="text-center text-white/80 mt-4 text-lg font-semibold" th:text="${movie.title} + ' - Trailer'">
+                Trailer</p>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    const trailerUrl = /*[[${movie.trailerUrl}]]*/ '';
+
+    function getEmbedUrl(url) {
+        if (!url) return '';
+        // youtube.com/watch?v=VIDEO_ID
+        let match = url.match(/[?&]v=([^&]+)/);
+        if (match) return 'https://www.youtube.com/embed/' + match[1] + '?autoplay=1';
+        // youtu.be/VIDEO_ID
+        match = url.match(/youtu\.be\/([^?&]+)/);
+        if (match) return 'https://www.youtube.com/embed/' + match[1] + '?autoplay=1';
+        // youtube.com/embed/VIDEO_ID
+        if (url.includes('youtube.com/embed/')) return url;
+        return url;
+    }
+
+    function openTrailerModal() {
+        const modal = document.getElementById('trailerModal');
+        const iframe = document.getElementById('trailerIframe');
+        iframe.src = getEmbedUrl(trailerUrl);
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeTrailerModal(event) {
+        if (event && event.target !== event.currentTarget) return;
+        const modal = document.getElementById('trailerModal');
+        const iframe = document.getElementById('trailerIframe');
+        iframe.src = '';
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeTrailerModal();
+    });
+
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const userMenuButton = document.getElementById('userMenuButton');
+        const userDropdown = document.getElementById('userDropdown');
+
+        if (userMenuButton && userDropdown) {
+            userMenuButton.addEventListener('click', function (e) {
+                e.stopPropagation();
+                userDropdown.classList.toggle('hidden');
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!userMenuButton.contains(e.target) && !userDropdown.contains(e.target)) {
+                    userDropdown.classList.add('hidden');
+                }
+            });
+        }
+    });
+
+</script>
+</body>
+</html>

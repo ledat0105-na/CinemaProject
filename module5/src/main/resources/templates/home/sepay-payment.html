@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh toán SePay - Cinema</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .qr-container {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .pulse-animation {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: .5;
+            }
+        }
+
+        .bg-gradient-cinema {
+            background: linear-gradient(135deg, #1a0b2e 0%, #2d1b4e 50%, #4a2c6d 100%);
+        }
+
+        .card-glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes fade-in {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fade-in 0.6s ease-out;
+        }
+
+        @keyframes progress {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(0);
+            }
+        }
+
+        .animate-progress {
+            animation: progress 2s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-gradient-cinema min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-black text-white mb-2">
+                <span class="material-symbols-outlined align-middle text-4xl md:text-5xl text-purple-400">qr_code_scanner</span>
+                Thanh toán SePay
+            </h1>
+            <p class="text-white/70 text-sm md:text-base">Quét mã QR để hoàn tất thanh toán</p>
+        </div>
+
+        <!-- Main Content -->
+        <div class="grid md:grid-cols-2 gap-6 mb-6">
+            <!-- QR Code Card -->
+            <div class="card-glass rounded-2xl p-6 qr-container">
+                <div class="text-center">
+                    <h2 class="text-xl font-bold text-white mb-4 flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-purple-400">qr_code_2</span>
+                        Mã QR thanh toán
+                    </h2>
+                    
+                    <!-- QR Code Image -->
+                    <div class="bg-white rounded-xl p-4 mb-4 inline-block">
+                        <img th:src="${qrCode}" alt="QR Code" class="w-64 h-64 mx-auto" />
+                    </div>
+
+                    <div class="bg-purple-900/30 rounded-lg p-3 border border-purple-500/30">
+                        <p class="text-purple-200 text-sm font-medium">
+                            <span class="material-symbols-outlined align-middle text-lg">info</span>
+                            Mở ứng dụng ngân hàng và quét mã QR
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Info Card -->
+            <div class="card-glass rounded-2xl p-6">
+                <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-purple-400">receipt_long</span>
+                    Thông tin thanh toán
+                </h2>
+
+                <div class="space-y-4">
+                    <!-- Order ID -->
+                    <div class="bg-white/5 rounded-lg p-4">
+                        <p class="text-white/60 text-sm mb-1">Mã đơn hàng</p>
+                        <p class="text-white font-bold text-lg" th:text="${orderId}">ORDER123456789</p>
+                    </div>
+
+                    <!-- Amount -->
+                    <div class="bg-white/5 rounded-lg p-4">
+                        <p class="text-white/60 text-sm mb-1">Số tiền thanh toán</p>
+                        <p class="text-purple-400 font-black text-2xl">
+                            <span th:text="${#numbers.formatDecimal(amount, 0, 'POINT', 0, 'COMMA')}">100,000</span>₫
+                        </p>
+                    </div>
+
+                    <!-- Bank Info -->
+                    <div class="bg-white/5 rounded-lg p-4">
+                        <p class="text-white/60 text-sm mb-2">Thông tin chuyển khoản</p>
+                        <div class="space-y-1 text-sm">
+                            <p class="text-white"><span class="text-white/60">Ngân hàng:</span> <span class="font-semibold">MBBank</span></p>
+                            <p class="text-white"><span class="text-white/60">Số tài khoản:</span> <span class="font-semibold">0900107082004</span></p>
+                            <p class="text-white"><span class="text-white/60">Chủ tài khoản:</span> <span class="font-semibold">LE CANH BA HUNG</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="card-glass rounded-2xl p-6 mb-6">
+            <h2 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-purple-400">help</span>
+                Hướng dẫn thanh toán
+            </h2>
+            <div class="grid md:grid-cols-3 gap-4">
+                <div class="bg-white/5 rounded-lg p-4 text-center">
+                    <div class="bg-purple-500/20 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
+                        <span class="text-2xl font-black text-purple-400">1</span>
+                    </div>
+                    <p class="text-white text-sm">Mở ứng dụng Mobile Banking hoặc ví điện tử</p>
+                </div>
+                <div class="bg-white/5 rounded-lg p-4 text-center">
+                    <div class="bg-purple-500/20 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
+                        <span class="text-2xl font-black text-purple-400">2</span>
+                    </div>
+                    <p class="text-white text-sm">Chọn tính năng quét mã QR</p>
+                </div>
+                <div class="bg-white/5 rounded-lg p-4 text-center">
+                    <div class="bg-purple-500/20 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
+                        <span class="text-2xl font-black text-purple-400">3</span>
+                    </div>
+                    <p class="text-white text-sm">Xác nhận và hoàn tất giao dịch</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Checking -->
+        <div class="card-glass rounded-2xl p-6 text-center" id="statusCard">
+            <div class="flex items-center justify-center gap-3 mb-4">
+                <div class="w-3 h-3 bg-yellow-400 rounded-full pulse-animation" id="statusIndicator"></div>
+                <p class="text-white font-semibold" id="statusText">Đang chờ xác nhận thanh toán...</p>
+            </div>
+            <p class="text-white/60 text-sm mb-4" id="statusMessage">
+                Hệ thống sẽ tự động xác nhận khi bạn chuyển khoản thành công
+            </p>
+            
+            <div id="loadingSpinner" class="inline-block" style="display: none;">
+                <div class="w-8 h-8 border-4 border-purple-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+            </div>
+            
+<!--            &lt;!&ndash; Manual confirm button &ndash;&gt;-->
+<!--            <form th:action="@{/payment/sepay/complete}" method="post" class="inline-block mt-4">-->
+<!--                <input type="hidden" name="_csrf" th:value="${_csrf.token}" th:if="${_csrf != null}">-->
+<!--                <input type="hidden" name="showtimeId" th:value="${showtimeId}">-->
+<!--                <input type="hidden" name="seats" th:value="${seats}">-->
+<!--                <input type="hidden" name="totalPrice" th:value="${totalPrice}">-->
+<!--                <input type="hidden" name="promoCode" th:value="${promoCode}">-->
+<!--                -->
+<!--                <button type="submit" -->
+<!--                        class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg transition-all duration-200 shadow-lg shadow-green-600/50 flex items-center gap-2 mx-auto">-->
+<!--                    <span class="material-symbols-outlined">check_circle</span>-->
+<!--                    <span>Tôi đã thanh toán - Xác nhận</span>-->
+<!--                </button>-->
+<!--            </form>-->
+
+            <a th:href="@{/confirm(showtimeId=${showtimeId}, seats=${seats}, totalPrice=${totalPrice}, promoCode=${promoCode})}" 
+               class="inline-block mt-4 text-white/60 hover:text-white text-sm transition-colors">
+                <span class="material-symbols-outlined align-middle text-base">arrow_back</span>
+                Quay lại trang xác nhận
+            </a>
+        </div>
+
+        <!-- Warning Notice -->
+        <div class="mt-6 bg-red-900/20 border border-red-500/30 rounded-xl p-4">
+            <div class="flex gap-3">
+                <span class="material-symbols-outlined text-red-400 flex-shrink-0">warning</span>
+                <div>
+                    <p class="text-red-300 font-semibold text-sm mb-1">Lưu ý quan trọng:</p>
+                    <ul class="text-red-200/80 text-sm space-y-1 list-disc list-inside">
+                        <li>Vui lòng <strong>KHÔNG thoát</strong> trang này cho đến khi thanh toán thành công</li>
+                        <li>Nội dung chuyển khoản phải <strong>CHÍNH XÁC</strong> với mã đơn hàng</li>
+                        <li>Thời gian giữ ghế: <strong>15 phút</strong> kể từ khi tạo đơn hàng</li>
+                        <li>Sau khi chuyển khoản, bấm nút "Tôi đã thanh toán" để hoàn tất</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeSuccessModal(event)">
+        <div class="bg-gradient-to-br from-green-900/95 via-emerald-900/95 to-teal-900/95 rounded-3xl p-8 max-w-md w-full border-2 border-green-400/60 shadow-2xl transform scale-95 opacity-0 transition-all duration-500 relative" id="modalContent" onclick="event.stopPropagation()">
+            <!-- Close Button -->
+            <button onclick="closeSuccessModal()" class="absolute top-4 right-4 text-white/60 hover:text-white transition-colors">
+                <span class="material-symbols-outlined text-2xl">close</span>
+            </button>
+            
+            <div class="text-center">
+                <!-- Success Icon with Confetti Effect -->
+                <div class="relative mx-auto w-24 h-24 mb-6">
+                    <div class="absolute inset-0 bg-green-500/30 rounded-full animate-ping"></div>
+                    <div class="absolute inset-2 bg-green-500/20 rounded-full animate-pulse"></div>
+                    <div class="relative w-24 h-24 bg-gradient-to-br from-green-500/30 to-emerald-500/30 rounded-full flex items-center justify-center animate-bounce">
+                        <svg class="w-16 h-16 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                </div>
+                
+                <!-- Success Text -->
+                <h2 class="text-4xl font-black text-white mb-3 animate-fade-in">
+                    Thanh toán thành công! 🎉
+                </h2>
+                <p class="text-green-200 text-lg mb-6 font-medium">
+                    Vé của bạn đã được đặt thành công!
+                </p>
+                
+                <!-- Details Card -->
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-5 mb-6 text-left space-y-3 border border-white/20">
+                    <div class="flex items-center gap-3 text-white/90">
+                        <span class="material-symbols-outlined text-green-400 text-xl">check_circle</span>
+                        <span class="text-sm font-medium">Vé đã được gửi qua email</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-white/90">
+                        <span class="material-symbols-outlined text-green-400 text-xl">check_circle</span>
+                        <span class="text-sm font-medium">Vui lòng kiểm tra hộp thư của bạn</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-white/90">
+                        <span class="material-symbols-outlined text-green-400 text-xl">check_circle</span>
+                        <span class="text-sm font-medium">Mã QR vé đã được gửi kèm</span>
+                    </div>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="w-full bg-white/20 rounded-full h-2.5 mb-6 overflow-hidden">
+                    <div class="bg-gradient-to-r from-green-400 via-emerald-500 to-teal-400 h-full rounded-full animate-progress" style="width: 100%"></div>
+                </div>
+                
+                <!-- Action Button -->
+                <button onclick="redirectToHome()" 
+                        class="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold py-3.5 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg shadow-green-500/50 flex items-center justify-center gap-2">
+                    <span>Về trang chủ</span>
+                    <span class="material-symbols-outlined text-xl">arrow_forward</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        const orderId = /*[[${orderId}]]*/ 'ORDER123456789';
+        let checkInterval;
+        let checkCount = 0;
+        const MAX_CHECKS = 120; // Kiểm tra tối đa 120 lần (10 phút với interval 5s)
+
+        // Hàm hiển thị modal thành công
+        function showSuccessModal() {
+            const modal = document.getElementById('successModal');
+            const modalContent = document.getElementById('modalContent');
+            
+            if (!modal || !modalContent) return;
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            // Animate modal entrance
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95', 'opacity-0');
+                modalContent.classList.add('scale-100', 'opacity-100');
+            }, 50);
+        }
+
+        // Hàm đóng modal
+        function closeSuccessModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            
+            const modal = document.getElementById('successModal');
+            const modalContent = document.getElementById('modalContent');
+            
+            if (!modal || !modalContent) return;
+            
+            modalContent.classList.remove('scale-100', 'opacity-100');
+            modalContent.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+        }
+
+        // Hàm chuyển về trang chủ
+        function redirectToHome() {
+            window.location.href = '/home?payment=success';
+        }
+
+        // Hàm kiểm tra trạng thái thanh toán
+        async function checkPaymentStatus() {
+            checkCount++;
+            
+            try {
+                const response = await fetch(`/payment/sepay/check?orderId=${orderId}`);
+                const data = await response.json();
+                
+                console.log(`[${checkCount}] Payment status:`, data);
+                
+                if (data.status === 'COMPLETED') {
+                    // Thanh toán thành công
+                    clearInterval(checkInterval);
+                    updateStatusUI('success', '✓ Thanh toán thành công!', 'Đang xử lý đơn hàng...');
+                    
+                    // Hiển thị modal đẹp
+                    showSuccessModal();
+                } else if (data.status === 'EXPIRED') {
+                    // Hết hạn
+                    clearInterval(checkInterval);
+                    updateStatusUI('error', '⚠ Đã hết hạn thanh toán', 'Vui lòng thử lại');
+                } else if (data.status === 'NOT_FOUND') {
+                    // Không tìm thấy
+                    clearInterval(checkInterval);
+                    updateStatusUI('error', '✕ Không tìm thấy đơn hàng', 'Vui lòng liên hệ hỗ trợ');
+                } else {
+                    // Vẫn đang pending - cập nhật số lần check
+                    document.getElementById('statusMessage').textContent = 
+                        `Đã kiểm tra ${checkCount} lần. Hệ thống sẽ tự động xác nhận khi bạn chuyển khoản.`;
+                }
+                
+                // Dừng sau MAX_CHECKS lần
+                if (checkCount >= MAX_CHECKS) {
+                    clearInterval(checkInterval);
+                    updateStatusUI('warning', '⏱ Hết thời gian chờ', 'Vui lòng kiểm tra lại hoặc liên hệ hỗ trợ');
+                }
+            } catch (error) {
+                console.error('Error checking payment status:', error);
+                // Không dừng interval khi có lỗi network tạm thời
+            }
+        }
+
+        function updateStatusUI(type, text, message) {
+            const indicator = document.getElementById('statusIndicator');
+            const statusText = document.getElementById('statusText');
+            const statusMessage = document.getElementById('statusMessage');
+            const spinner = document.getElementById('loadingSpinner');
+            
+            spinner.style.display = 'none';
+            
+            if (type === 'success') {
+                indicator.className = 'w-3 h-3 bg-green-400 rounded-full animate-pulse';
+                statusText.className = 'text-green-400 font-bold text-lg';
+                statusText.textContent = text;
+                statusMessage.textContent = message;
+            } else if (type === 'error') {
+                indicator.className = 'w-3 h-3 bg-red-400 rounded-full';
+                statusText.className = 'text-red-400 font-bold text-lg';
+                statusText.textContent = text;
+                statusMessage.textContent = message;
+            } else if (type === 'warning') {
+                indicator.className = 'w-3 h-3 bg-orange-400 rounded-full';
+                statusText.className = 'text-orange-400 font-bold text-lg';
+                statusText.textContent = text;
+                statusMessage.textContent = message;
+            }
+        }
+
+        // Bật auto-check với tần suất cao hơn
+        setTimeout(() => {
+            console.log('🔍 Bắt đầu kiểm tra trạng thái thanh toán...');
+            checkPaymentStatus(); // Kiểm tra lần đầu ngay lập tức
+            checkInterval = setInterval(checkPaymentStatus, 5000); // Kiểm tra mỗi 5 giây
+        }, 3000); // Bắt đầu sau 3 giây thay vì 5 giây
+    </script>
+</body>
+</html>
+
